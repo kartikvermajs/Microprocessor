@@ -1,0 +1,403 @@
+/* Tactile hardware buttons, power switch, USB keypad deck, and diagnostics drawer */
+
+.tactile-btn-plunger {
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+.tactile-btn-wrap:active .tactile-btn-plunger {
+  transform: translateY(1.5px) scale(0.96);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.8),
+    0 1px 1px rgba(0, 0, 0, 0.5) !important;
+}
+
+.power-rocker-btn {
+  cursor: pointer;
+  transition: filter 120ms ease, transform 80ms ease;
+}
+
+.power-rocker-btn:hover {
+  filter: brightness(1.08);
+}
+
+.power-rocker-btn:active {
+  transform: scale(0.98);
+}
+
+/* Optional Expandable Diagnostics Drawer (outside physical PCB) */
+.diag-toggle-pill {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 5px;
+  border: 1px solid #394047;
+  background: rgba(24, 27, 31, 0.92);
+  color: #c5cfd8;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.diag-toggle-pill:hover {
+  border-color: #65d672;
+  color: #e6ffea;
+}
+
+.diag-toggle-pill.is-open {
+  right: 368px;
+  border-color: #4f9e59;
+  color: #cffad4;
+}
+
+.diag-toggle-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52e362;
+  box-shadow: 0 0 6px rgba(82, 227, 98, 0.8);
+}
+
+.diagnostics-drawer {
+  width: 344px;
+  height: calc(100vh - 28px);
+  flex: 0 0 344px;
+  background: linear-gradient(180deg, #1b1e23 0%, #131519 100%);
+  border: 1px solid #30353d;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #d7dfe6;
+  font-family: 'Consolas', 'Courier New', monospace;
+  overflow: hidden;
+}
+
+.diag-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2a2f36;
+}
+
+.diag-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #e6edf3;
+}
+
+.diag-status-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #232a24;
+  color: #7ee887;
+  border: 1px solid #355a39;
+}
+
+.diag-status-pill.halted {
+  background: #24331b;
+  color: #a4f558;
+  border-color: #4f7d2f;
+}
+
+.diag-status-pill.off {
+  background: #2b2020;
+  color: #d68585;
+  border-color: #5c3333;
+}
+
+.diag-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.diag-btn {
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid #3b414a;
+  background: #262a30;
+  color: #dde5ec;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diag-btn:hover:not(:disabled) {
+  filter: brightness(1.18);
+  border-color: #5f6977;
+}
+
+.diag-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.diag-btn.primary {
+  background: #1f4b28;
+  border-color: #3f8a4e;
+  color: #d4ffdc;
+}
+
+.diag-btn.danger {
+  background: #422224;
+  border-color: #7b3c40;
+  color: #ffd6d8;
+}
+
+.diag-confirm-box {
+  background: #2b1d1e;
+  border: 1px solid #783b3f;
+  border-radius: 5px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+  color: #ffe0e2;
+}
+
+.diag-confirm-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.diag-confirm-actions .diag-btn {
+  flex: 1;
+  height: 25px;
+}
+
+.diag-section {
+  background: #14171b;
+  border: 1px solid #262b32;
+  border-radius: 5px;
+  padding: 8px 9px;
+}
+
+.diag-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #7d8894;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+.diag-curr-inst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.inst-addr {
+  color: #82e66a;
+}
+
+.inst-mnem {
+  color: #f0f5f9;
+}
+
+.inst-bytes {
+  margin-left: auto;
+  color: #93a0ad;
+  font-size: 11px;
+}
+
+.diag-err-banner {
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: #ff9999;
+}
+
+.diag-reg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.diag-reg-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1c2026;
+  border: 1px solid #2a3038;
+  border-radius: 3px;
+  padding: 3px 7px;
+  font-size: 11.5px;
+}
+
+.reg-name {
+  color: #8d99a6;
+  font-weight: 700;
+}
+
+.reg-val {
+  color: #b7f582;
+  font-weight: 700;
+}
+
+.diag-flag-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.diag-flag-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 0;
+  border-radius: 3px;
+  background: #1c2026;
+  border: 1px solid #2a3038;
+  font-size: 10px;
+  color: #7b8691;
+}
+
+.diag-flag-pill.is-set {
+  background: #203824;
+  border-color: #4ea658;
+  color: #b7ffbd;
+}
+
+.diag-mem-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.diag-mem-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.diag-mem-addr {
+  color: #7c8793;
+  width: 38px;
+}
+
+.diag-mem-bytes {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  flex: 1;
+}
+
+.diag-mem-byte {
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 2px;
+  background: #1b1f25;
+  color: #c6d0d9;
+}
+
+.diag-mem-byte.is-pc {
+  background: #3a6b24;
+  color: #e6ffbf;
+  font-weight: 700;
+}
+
+.diag-mem-byte.is-op {
+  background: #264223;
+  color: #b7eb9d;
+}
+
+.diag-history-section {
+  flex: 1 1 auto;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+}
+
+.diag-history-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+}
+
+.diag-history-empty {
+  font-size: 11px;
+  color: #6b7682;
+  padding: 6px 0;
+}
+
+.diag-history-item {
+  display: grid;
+  grid-template-columns: 34px 38px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  font-size: 10.5px;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: #1a1e23;
+}
+
+.diag-history-item.is-hlt {
+  background: #1f331e;
+}
+
+.diag-history-item.has-err {
+  background: #361f22;
+  color: #ffb0b5;
+}
+
+.hist-step {
+  color: #6f7c88;
+}
+
+.hist-addr {
+  color: #82e66a;
+}
+
+.hist-mnem {
+  color: #e6edf3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-regs {
+  color: #93a1af;
+  font-size: 10px;
+}
+
+@media (max-width: 980px) {
+  .workbench-viewport.has-diagnostics {
+    flex-direction: column;
+    overflow-y: auto;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .diagnostics-drawer {
+    width: 100%;
+    max-width: 560px;
+    height: 440px;
+    flex: none;
+  }
+
+  .diag-toggle-pill.is-open {
+    right: 14px;
+  }
+}

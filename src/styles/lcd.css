@@ -1,0 +1,102 @@
+/* Physically mounted 16x2 HD44780 Green Backlit LCD styles */
+
+.lcd-module-root {
+  position: absolute;
+  width: 446px;
+  height: 172px;
+  pointer-events: none;
+}
+
+.lcd-ribbon-header {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 34px;
+  height: 152px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1b1d20 0%, #2c3035 45%, #16181b 100%);
+  border: 1px solid #3c4047;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 4px;
+}
+
+.lcd-daughterboard {
+  position: absolute;
+  left: 30px;
+  top: 0;
+  width: 416px;
+  height: 172px;
+  border-radius: 4px;
+  background: linear-gradient(155deg, #1c4c22 0%, #143a19 100%);
+  border: 1px solid #35753c;
+  box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.72);
+  transition: box-shadow 180ms ease, background 180ms ease;
+}
+
+.lcd-daughterboard.is-on {
+  background: linear-gradient(155deg, #27732d 0%, #195420 55%, #123e17 100%);
+  box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.72), 0 0 28px rgba(128, 255, 0, 0.25);
+}
+
+.lcd-backlight-bleed {
+  position: absolute;
+  right: 16px;
+  top: 22px;
+  width: 30px;
+  height: 128px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #324722 0%, #25361a 100%);
+  opacity: 0.7;
+  transition: all 180ms ease;
+}
+
+.lcd-backlight-bleed.is-on {
+  background: radial-gradient(
+    circle at 60% 50%,
+    #eaff9c 0%,
+    #9dff14 45%,
+    #59b300 85%,
+    transparent 100%
+  );
+  box-shadow: 0 0 22px rgba(155, 255, 25, 0.9);
+  opacity: 0.95;
+}
+
+.lcd-metal-bezel {
+  position: absolute;
+  left: 24px;
+  top: 14px;
+  width: 350px;
+  height: 144px;
+  border-radius: 5px;
+  background: linear-gradient(175deg, #2b2d31 0%, #16181b 55%, #0c0d0f 100%);
+  border: 1px solid #3c4047;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14);
+  padding: 15px;
+}
+
+.lcd-glass-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(160deg, #435237 0%, #333f28 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.lcd-glass-window.is-on {
+  background: radial-gradient(ellipse at 54% 48%, #96ef1a 0%, #7ad608 55%, #5fb300 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 35, 0, 0.45),
+    0 0 14px rgba(135, 240, 10, 0.4);
+}

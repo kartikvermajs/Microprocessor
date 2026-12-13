@@ -53,6 +53,110 @@ function makeBootState() {
   });
 }
 
+test('8-bit Addition with and without Carry (handwritten lab program at 2000..2013)', () => {
+  let s = makeBootState();
+  s = handleTrainerKey(s, '1');
+  s = handleTrainerKey(s, 'A');
+  s = typeString(s, '2000');
+  s = handleTrainerKey(s, 'Enter');
+
+  const addProgram = [
+    ['LXI H,2500', 0x2003],
+    ['MVI C,00H', 0x2005],
+    ['MOV A,M', 0x2006],
+    ['INX H', 0x2007],
+    ['ADD M', 0x2008],
+    ['JNC 200C', 0x200b],
+    ['INR C', 0x200c],
+    ['STA 2503H', 0x200f],
+    ['MOV A,C', 0x2010],
+    ['STA 2504H', 0x2013],
+    ['HLT', 0x2014],
+  ];
+
+  for (const [instr, expectedNext] of addProgram) {
+    s = typeString(s, instr);
+    s = handleTrainerKey(s, 'Enter');
+    assert.equal(s.currentAddr, expectedNext, `Address mismatch after ${instr}`);
+  }
+
+  // Verify exact machine code bytes at 2000..2013
+  const expectedBytes = [
+    0x21, 0x00, 0x25, // 2000: LXI H,2500
+    0x0e, 0x00,       // 2003: MVI C,00
+    0x7e,             // 2005: MOV A,M
+    0x23,             // 2006: INX H
+    0x86,             // 2007: ADD M
+    0xd2, 0x0c, 0x20, // 2008: JNC 200C
+    0x0c,             // 200B: INR C
+    0x32, 0x03, 0x25, // 200C: STA 2503
+    0x79,             // 200F: MOV A,C
+    0x32, 0x04, 0x25, // 2010: STA 2504
+    0x76,             // 2013: HLT
+  ];
+  expectedBytes.forEach((b, off) => {
+    assert.equal(s.memory[0x2000 + off], b, `Byte mismatch at 0x${(0x2000 + off).toString(16)}`);
+  });
+
+  // Case 1: WITHOUT CARRY (23H + 15H = 38H, Carry = 00H)
+  s = handleTrainerKey(s, 'Escape');
+  s = typeString(s, 'M2500');
+  s = handleTrainerKey(s, 'Enter');
+  s = typeString(s, '23');
+  s = handleTrainerKey(s, 'Enter');
+  s = typeString(s, '15');
+  s = handleTrainerKey(s, 'Enter');
+
+  s = typeString(s, 'G2000.');
+  s = clearFlashMessage(s);
+  assert.equal(getLcdView(s).line1, 'PROGRAM HALTED');
+  assert.equal(s.registers.PC, 0x2014);
+  assert.equal(s.registers.F & 0x01, 0); // CY = 0
+  assert.equal(s.memory[0x2503], 0x38);
+  assert.equal(s.memory[0x2504], 0x00);
+
+  // Verify on LCD via M2503
+  s = typeString(s, 'M2503');
+  s = handleTrainerKey(s, 'Enter');
+  assert.equal(getLcdView(s).line1, '2503:38-');
+  s = handleTrainerKey(s, 'Enter');
+  assert.equal(getLcdView(s).line2, '2504:00-');
+
+  // Case 2: WITH CARRY (F5H + 23H = 118H -> Sum = 18H, Carry = 01H)
+  s = typeString(s, 'M2500');
+  s = handleTrainerKey(s, 'Enter');
+  s = typeString(s, 'F5');
+  s = handleTrainerKey(s, 'Enter');
+  s = typeString(s, '23');
+  s = handleTrainerKey(s, 'Enter');
+
+  s = typeString(s, 'G2000.');
+  s = clearFlashMessage(s);
+  assert.equal(getLcdView(s).line1, 'PROGRAM HALTED');
+  assert.equal(s.registers.F & 0x01, 1); // CY = 1
+  assert.equal(s.memory[0x2503], 0x18);
+  assert.equal(s.memory[0x2504], 0x01);
+
+  s = typeString(s, 'M2503');
+  s = handleTrainerKey(s, 'Enter');
+  assert.equal(getLcdView(s).line1, '2503:18-');
+  s = handleTrainerKey(s, 'Enter');
+  assert.equal(getLcdView(s).line2, '2504:01-');
+
+  // Case 3: Boundary WITH CARRY (FFH + 01H = 100H -> Sum = 00H, Carry = 01H)
+  s = typeString(s, 'M2500');
+  s = handleTrainerKey(s, 'Enter');
+  s = typeString(s, 'FF');
+  s = handleTrainerKey(s, 'Enter');
+  s = typeString(s, '01');
+  s = handleTrainerKey(s, 'Enter');
+
+  s = typeString(s, 'G2000.');
+  s = clearFlashMessage(s);
+  assert.equal(s.memory[0x2503], 0x00);
+  assert.equal(s.memory[0x2504], 0x01);
+});
+
 test('Regression: Enter M2500 / M2501 / G2000 directly after Power OFF -> ON without pressing 1 first', () => {
   let s = makeBootState();
   s = handleTrainerKey(s, '1');

@@ -317,6 +317,39 @@ export function resetProgramCounter(state: TrainerState, addr?: number): Trainer
   };
 }
 
+export function inspectMemoryAddress(state: TrainerState, addr: number): TrainerState {
+  if (!state.isPowerOn) return state;
+  const target = addr & 0xffff;
+  return {
+    ...state,
+    mode: 'MEM_ENTRY',
+    currentAddr: target,
+    lastMemAddr: target,
+    inputBuffer: '',
+    addrPristine: false,
+    asmStatus: null,
+    memHistoryLine: null,
+    flashMessage: null,
+  };
+}
+
+export function startAssemblyAtAddress(state: TrainerState, addr: number): TrainerState {
+  if (!state.isPowerOn) return state;
+  const target = addr & 0xffff;
+  return {
+    ...state,
+    mode: 'ASM_ENTRY',
+    currentAddr: target,
+    lastProgramAddr: target,
+    inputBuffer: '',
+    addrPristine: false,
+    scrollOffset1: 0,
+    asmStatus: null,
+    memHistoryLine: null,
+    flashMessage: null,
+  };
+}
+
 export function clearAllProgramAndMemory(state: TrainerState): TrainerState {
   clearSessionStorage();
   return {

@@ -4,10 +4,12 @@ import {
   clearAllProgramAndMemory,
   clearFlashMessage,
   handleTrainerKey,
+  inspectMemoryAddress,
   pressAccessButton,
   pressResetButton,
   resetProgramCounter,
   runTrainerProgram,
+  startAssemblyAtAddress,
   stepTrainerInstruction,
   togglePower,
   enterMode,
@@ -110,6 +112,14 @@ export function useTrainerBoard() {
     setState((prev) => clearAllProgramAndMemory(prev));
   }, []);
 
+  const onInspectMemory = useCallback((addr: number) => {
+    setState((prev) => inspectMemoryAddress(prev, addr));
+  }, []);
+
+  const onOpenAsmAt = useCallback((addr: number) => {
+    setState((prev) => startAssemblyAtAddress(prev, addr));
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -174,5 +184,7 @@ export function useTrainerBoard() {
     onDiagStep,
     onDiagRewindPc,
     onDiagClearAll,
+    onInspectMemory,
+    onOpenAsmAt,
   };
 }

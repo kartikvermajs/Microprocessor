@@ -41,6 +41,8 @@ export const TrainerBoard: React.FC = () => {
     onDiagStep,
     onDiagRewindPc,
     onDiagClearAll,
+    onInspectMemory,
+    onOpenAsmAt,
   } = useTrainerBoard();
 
   useEffect(() => {
@@ -280,6 +282,8 @@ export const TrainerBoard: React.FC = () => {
           onStep={onDiagStep}
           onRewindPc={onDiagRewindPc}
           onClearAll={onDiagClearAll}
+          onInspectMemory={onInspectMemory}
+          onOpenAsmAt={onOpenAsmAt}
         />
       )}
     </div>

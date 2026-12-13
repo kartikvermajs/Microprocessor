@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { disassemble8085 } from '../emulator/disassembler';
 import { formatHex2, formatHex4 } from '../emulator/memory';
 import { getFlagsDecoded } from '../emulator/registers';
+import {
+  analyzePracticeSetup,
+  DEFAULT_PRACTICE_CONFIG,
+  formatSpanRange,
+  PracticeSetupConfig,
+} from '../simulator/practiceSetup';
 import { TrainerState } from '../simulator/trainerState';
 
 export interface DiagnosticsPanelProps {
@@ -10,6 +16,8 @@ export interface DiagnosticsPanelProps {
   onStep: () => void;
   onRewindPc: () => void;
   onClearAll: () => void;
+  onInspectMemory?: (addr: number) => void;
+  onOpenAsmAt?: (addr: number) => void;
 }
 
 /**
@@ -21,11 +29,27 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
   onStep,
   onRewindPc,
   onClearAll,
+  onInspectMemory,
+  onOpenAsmAt,
 }) => {
   const [confirmClear, setConfirmClear] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const [practiceConfig, setPracticeConfig] = useState<PracticeSetupConfig>({
+    ...DEFAULT_PRACTICE_CONFIG,
+    secondInputStartHex: '',
+    outputCountInput: '2',
+  });
   const { registers: r, memory, isPowerOn } = state;
 
+  const practiceAnalysis = useMemo(
+    () => analyzePracticeSetup(practiceConfig, memory, state.sourceLines),
+    [practiceConfig, memory, state.sourceLines]
+  );
+
   const pc = r.PC & 0xffff;
+  const bc = ((r.B << 8) | r.C) & 0xffff;
+  const de = ((r.D << 8) | r.E) & 0xffff;
+  const hl = ((r.H << 8) | r.L) & 0xffff;
   const currentDis = disassemble8085(memory, pc);
   const currentOpcode = currentDis.bytes[0] ?? 0;
   const decodedFlags = getFlagsDecoded(r.F);
@@ -33,6 +57,38 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
     state.executionHistory.length > 0
       ? state.executionHistory[state.executionHistory.length - 1]
       : null;
+  const isLastCompare =
+    lastStep !== null && ((lastStep.opcode & 0xf8) === 0xb8 || lastStep.opcode === 0xfe);
+  const lastCompareSummary = lastStep && isLastCompare
+    ? (lastStep.afterF & 0x40) !== 0
+      ? `A(${formatHex2(lastStep.prevA)}) == ${lastStep.operandInfo} [Z=1]`
+      : (lastStep.afterF & 0x01) !== 0
+        ? `A(${formatHex2(lastStep.prevA)}) < ${lastStep.operandInfo} [CY=1]`
+        : `A(${formatHex2(lastStep.prevA)}) > ${lastStep.operandInfo} [CY=0]`
+    : null;
+  const isLastAdc =
+    lastStep !== null && ((lastStep.opcode & 0xf8) === 0x88 || lastStep.opcode === 0xce);
+  const isLastDad = lastStep !== null && (lastStep.opcode & 0xcf) === 0x09;
+  const isLastDaa = lastStep !== null && lastStep.opcode === 0x27;
+  const isLastRotate =
+    lastStep !== null &&
+    (lastStep.opcode === 0x07 ||
+      lastStep.opcode === 0x0f ||
+      lastStep.opcode === 0x17 ||
+      lastStep.opcode === 0x1f);
+  const rotateSummary = lastStep && isLastRotate
+    ? `${(lastStep.opcode === 0x07 || lastStep.opcode === 0x17) ? 'bit7' : 'bit0'}=${lastStep.carryGenerated ? 1 : 0}→CY (${lastStep.prevA.toString(2).padStart(8, '0')}→${lastStep.afterA.toString(2).padStart(8, '0')})`
+    : null;
+  const carryPropagationSummary = lastStep
+    ? isLastAdc
+      ? `CY_IN=${lastStep.prevF & 1} → A=${formatHex2(lastStep.afterA)}H, CY_OUT=${lastStep.carryGenerated ? 1 : 0}`
+      : isLastDad
+        ? `${lastStep.operandInfo} → HL=${formatHex4(lastStep.afterHL)}H, CY=${lastStep.carryGenerated ? 1 : 0}`
+        : null
+    : null;
+  const bcdAdjustSummary = lastStep && isLastDaa
+    ? `BIN ${formatHex2(lastStep.prevA)}H → BCD ${formatHex2(lastStep.afterA)}H (AC=${(lastStep.afterF & 0x10) ? 1 : 0}, CY=${lastStep.carryGenerated ? 1 : 0})`
+    : null;
 
   const flags = [
     { name: 'S', val: decodedFlags.S },
@@ -202,6 +258,38 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
                 CY = {lastStep.carryGenerated ? '1' : '0'}
               </span>
             </div>
+            {lastCompareSummary && (
+              <div className="diag-tele-row">
+                <span className="tele-k">COMPARE</span>
+                <span className={`tele-v ${lastStep.carryGenerated ? 'is-cy' : ''}`}>
+                  {lastCompareSummary}
+                </span>
+              </div>
+            )}
+            {carryPropagationSummary && (
+              <div className="diag-tele-row">
+                <span className="tele-k">CARRY FLOW</span>
+                <span className={`tele-v ${lastStep.carryGenerated ? 'is-cy' : ''}`}>
+                  {carryPropagationSummary}
+                </span>
+              </div>
+            )}
+            {bcdAdjustSummary && (
+              <div className="diag-tele-row">
+                <span className="tele-k">BCD ADJUST</span>
+                <span className={`tele-v ${lastStep.carryGenerated ? 'is-cy' : ''}`}>
+                  {bcdAdjustSummary}
+                </span>
+              </div>
+            )}
+            {rotateSummary && (
+              <div className="diag-tele-row">
+                <span className="tele-k">BIT CHECK</span>
+                <span className={`tele-v ${lastStep.carryGenerated ? 'is-cy' : ''}`}>
+                  {rotateSummary}
+                </span>
+              </div>
+            )}
             <div className="diag-tele-row">
               <span className="tele-k">MEM READS</span>
               <span className="tele-v">{formatMemList(lastStep.memReads, '→')}</span>
@@ -236,6 +324,22 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
             </div>
           ))}
         </div>
+        <div className="diag-tele-row" style={{ marginTop: 6 }}>
+          <span className="tele-k">PAIRS</span>
+          <span className="tele-v">
+            BC={formatHex4(bc)} DE={formatHex4(de)} HL={formatHex4(hl)}
+          </span>
+        </div>
+        <div className="diag-tele-row" style={{ marginTop: 2 }}>
+          <span className="tele-k">HL PTR [M]</span>
+          <span className="tele-v">
+            {formatHex4(hl)}H → {formatHex2(memory[hl])}H
+          </span>
+        </div>
+        <div className="diag-tele-row" style={{ marginTop: 2 }}>
+          <span className="tele-k">A (BIN)</span>
+          <span className="tele-v">{r.A.toString(2).padStart(8, '0')}</span>
+        </div>
       </div>
 
       <div className="diag-section">
@@ -248,6 +352,22 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
             </div>
           ))}
         </div>
+        <div className="diag-tele-row" style={{ marginTop: 6 }}>
+          <span className="tele-k">PAIRS</span>
+          <span className="tele-v">
+            BC={formatHex4(bc)} DE={formatHex4(de)} HL={formatHex4(hl)}
+          </span>
+        </div>
+        <div className="diag-tele-row" style={{ marginTop: 2 }}>
+          <span className="tele-k">HL PTR [M]</span>
+          <span className="tele-v">
+            {formatHex4(hl)}H → {formatHex2(memory[hl])}H
+          </span>
+        </div>
+        <div className="diag-tele-row" style={{ marginTop: 2 }}>
+          <span className="tele-k">A (BIN)</span>
+          <span className="tele-v">{r.A.toString(2).padStart(8, '0')}</span>
+        </div>
       </div>
 
       <div className="diag-section">
@@ -257,6 +377,217 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
           DATA WINDOW ({formatHex4(dataWatchStart)}–{formatHex4((dataWatchStart + 7) & 0xffff)})
         </div>
         <div className="diag-mem-box">{renderMemRows(dataWatchStart, 1, false)}</div>
+      </div>
+
+      <div className="diag-section">
+        <div className="diag-practice-header">
+          <span className="diag-section-label" style={{ marginBottom: 0 }}>
+            PRACTICE SETUP (0000H–FFFFH)
+          </span>
+          <button
+            type="button"
+            className="diag-mini-toggle"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setPracticeOpen((o) => !o);
+            }}
+          >
+            {practiceOpen ? 'HIDE' : 'CONFIGURE'}
+          </button>
+        </div>
+
+        {practiceAnalysis.overlaps.map((warn) => (
+          <div key={warn.id} className="diag-warn-banner" role="alert">
+            ⚠ {warn.message}
+          </div>
+        ))}
+
+        {practiceOpen && (
+          <div className="diag-practice-body">
+            <div className="diag-practice-grid">
+              <label className="diag-field">
+                <span>PROGRAM (HEX)</span>
+                <input
+                  type="text"
+                  maxLength={5}
+                  value={practiceConfig.programStartHex}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, programStartHex: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="2000"
+                />
+              </label>
+              <label className="diag-field">
+                <span>INPUT START (HEX)</span>
+                <input
+                  type="text"
+                  maxLength={5}
+                  value={practiceConfig.inputStartHex}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, inputStartHex: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="2050"
+                />
+              </label>
+              <label className="diag-field">
+                <span>COUNT (8-BIT)</span>
+                <input
+                  type="text"
+                  maxLength={5}
+                  value={practiceConfig.countInput}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, countInput: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="10"
+                />
+              </label>
+              <label className="diag-field">
+                <span>RESULT START (HEX)</span>
+                <input
+                  type="text"
+                  maxLength={5}
+                  value={practiceConfig.resultStartHex}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, resultStartHex: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="3000"
+                />
+              </label>
+              <label className="diag-field">
+                <span>2ND INPUT (HEX OPT)</span>
+                <input
+                  type="text"
+                  maxLength={5}
+                  value={practiceConfig.secondInputStartHex ?? ''}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, secondInputStartHex: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="2052 (opt)"
+                />
+              </label>
+              <label className="diag-field">
+                <span>OUT BYTES (1-3)</span>
+                <input
+                  type="text"
+                  maxLength={3}
+                  value={practiceConfig.outputCountInput ?? '2'}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, outputCountInput: e.target.value.toUpperCase() }))
+                  }
+                  placeholder="2"
+                />
+              </label>
+            </div>
+
+            {practiceAnalysis.errors.map((err) => (
+              <div key={err} className="diag-err-banner">
+                {err}
+              </div>
+            ))}
+
+            <div className="diag-practice-meta">
+              <div>
+                CODE:{' '}
+                <strong>
+                  {practiceAnalysis.codeSpan
+                    ? `${formatSpanRange(practiceAnalysis.codeSpan)} (${practiceAnalysis.codeSpan.length}B)`
+                    : practiceAnalysis.programAddr !== null
+                      ? `${formatHex4(practiceAnalysis.programAddr)}H (empty)`
+                      : 'INVALID'}
+                </strong>
+              </div>
+              <div>
+                IN:{' '}
+                <strong>
+                  {practiceAnalysis.inputSpan
+                    ? `${formatSpanRange(practiceAnalysis.inputSpan)} (${practiceAnalysis.inputSpan.length})`
+                    : 'INVALID'}
+                </strong>
+              </div>
+              {practiceAnalysis.secondInputSpan && (
+                <div>
+                  IN2:{' '}
+                  <strong>
+                    {formatSpanRange(practiceAnalysis.secondInputSpan)} ({practiceAnalysis.secondInputSpan.length})
+                  </strong>
+                </div>
+              )}
+              <div>
+                OUT:{' '}
+                <strong>
+                  {practiceAnalysis.outputSpan
+                    ? Array.from({ length: Math.min(4, practiceAnalysis.outputSpan.length) }, (_, idx) => {
+                        const a = (practiceAnalysis.outputSpan!.start + idx) & 0xffff;
+                        return `${formatHex4(a)}H=${formatHex2(memory[a])}`;
+                      }).join(' ')
+                    : 'INVALID'}
+                </strong>
+              </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(practiceConfig.validateBcd)}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, validateBcd: e.target.checked }))
+                  }
+                />
+                <span>CHECK PACKED BCD INPUTS (00-99)</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(practiceConfig.validateExponentRange)}
+                  onChange={(e) =>
+                    setPracticeConfig((c) => ({ ...c, validateExponentRange: e.target.checked }))
+                  }
+                />
+                <span>CHECK EXPONENT n (00-08 FOR 2^n)</span>
+              </label>
+            </div>
+
+            <div className="diag-practice-actions">
+              {onOpenAsmAt && practiceAnalysis.programAddr !== null && (
+                <button
+                  type="button"
+                  className="diag-btn"
+                  disabled={!isPowerOn}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    onOpenAsmAt(practiceAnalysis.programAddr!);
+                  }}
+                >
+                  A {formatHex4(practiceAnalysis.programAddr)}
+                </button>
+              )}
+              {onInspectMemory && practiceAnalysis.inputSpan && (
+                <button
+                  type="button"
+                  className="diag-btn"
+                  disabled={!isPowerOn}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    onInspectMemory(practiceAnalysis.inputSpan!.start);
+                  }}
+                >
+                  M {formatHex4(practiceAnalysis.inputSpan.start)}
+                </button>
+              )}
+              {onInspectMemory && practiceAnalysis.outputSpan && (
+                <button
+                  type="button"
+                  className="diag-btn"
+                  disabled={!isPowerOn}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    onInspectMemory(practiceAnalysis.outputSpan!.start);
+                  }}
+                >
+                  M {formatHex4(practiceAnalysis.outputSpan.start)}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="diag-section diag-history-section">

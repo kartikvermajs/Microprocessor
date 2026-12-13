@@ -18,6 +18,13 @@ import {
 } from '../emulator/memory';
 import { TrainerMode, TrainerState } from './trainerState';
 
+function shouldInsertAddrPrefix(trimmedUpper: string): boolean {
+  if (!trimmedUpper.includes(' ') && DIRECT_ADDR_MNEMONICS.has(trimmedUpper)) {
+    return true;
+  }
+  return /^LXI\s+(B|BC|D|DE|H|HL|SP),?$/.test(trimmedUpper);
+}
+
 function parseHexAddr(buf: string, fallback: number): number | null {
   const clean = buf.trim().toUpperCase();
   if (!clean) return fallback & 0xffff;
@@ -255,13 +262,20 @@ export function stepTrainerInstruction(state: TrainerState): TrainerState {
   const entry: ExecutionTraceEntry = {
     step: baseHistory.length + 1,
     addr: pcBefore,
+    opcode: stepRes.opcode,
     mnemonic: dis.mnemonic,
     bytes: dis.bytes,
+    operandInfo: stepRes.operandInfo,
+    prevA: stepRes.prevA,
     afterA: stepRes.regs.A,
     afterB: stepRes.regs.B,
     afterHL: ((stepRes.regs.H << 8) | stepRes.regs.L) & 0xffff,
     afterPC: stepRes.regs.PC,
+    prevF: stepRes.prevF,
     afterF: stepRes.regs.F,
+    carryGenerated: stepRes.carryGenerated,
+    memReads: stepRes.memReads,
+    memWrites: stepRes.memWrites,
     halted: stepRes.regs.halted,
     error: stepRes.unsupported
       ? formatUnsupportedError(stepRes.unsupported)
@@ -524,7 +538,12 @@ export function handleTrainerKey(state: TrainerState, key: string): TrainerState
       let nextBuf = buf.slice(0, -1);
       if (buf.endsWith(' 0-')) {
         const prefix = buf.slice(0, -3).trim().toUpperCase();
-        if (DIRECT_ADDR_MNEMONICS.has(prefix)) {
+        if (shouldInsertAddrPrefix(prefix)) {
+          nextBuf = prefix;
+        }
+      } else if (buf.endsWith(',0-')) {
+        const prefix = buf.slice(0, -2).trim().toUpperCase();
+        if (shouldInsertAddrPrefix(prefix)) {
           nextBuf = prefix;
         }
       }
@@ -603,12 +622,13 @@ export function handleTrainerKey(state: TrainerState, key: string): TrainerState
     if (key === ' ') {
       const upperTrim = activeState.inputBuffer.trim().toUpperCase();
       if (
-        !activeState.inputBuffer.includes(' ') &&
-        DIRECT_ADDR_MNEMONICS.has(upperTrim)
+        !activeState.inputBuffer.endsWith(' ') &&
+        shouldInsertAddrPrefix(upperTrim)
       ) {
+        const sep = upperTrim.endsWith(',') ? '0-' : ' 0-';
         return {
           ...activeState,
-          inputBuffer: `${upperTrim} 0-`,
+          inputBuffer: `${upperTrim}${sep}`,
           scrollOffset1: 0,
           asmStatus: null,
         };

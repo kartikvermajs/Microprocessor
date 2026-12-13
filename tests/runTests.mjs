@@ -813,6 +813,36 @@ test('Step 4 Assemble Mode: 2000 -> LDA + SPACE inserts 0- -> 2500 -> auto-incre
   assert.equal(s.currentAddr, 0x2005);
   assert.equal(s.memory[0x2004], 0x78);
 
+  // Also check automatic "0-" insertion on SPACE for LXI H, LDA, STA, LHLD, SHLD and NOT for MOV/MVI/ADI
+  const checkSpaceInsertion = (typed, expectedLine1, finishAddr, expectedBytes) => {
+    let st = makeBootState();
+    st = handleTrainerKey(st, '1');
+    st = handleTrainerKey(st, 'A');
+    st = typeString(st, '2000');
+    st = handleTrainerKey(st, 'Enter');
+    st = typeString(st, typed);
+    st = handleTrainerKey(st, ' ');
+    assert.equal(getLcdView(st).line1, `2000 ${expectedLine1}`);
+    if (finishAddr && expectedBytes) {
+      st = typeString(st, finishAddr);
+      st = handleTrainerKey(st, 'Enter');
+      expectedBytes.forEach((b, i) => assert.equal(st.memory[0x2000 + i], b));
+    }
+  };
+
+  checkSpaceInsertion('LXI H', 'LXI H 0-', '2500', [0x21, 0x00, 0x25]);
+  checkSpaceInsertion('LXI B', 'LXI B 0-', '1111', [0x01, 0x11, 0x11]);
+  checkSpaceInsertion('LXI SP', 'LXI SP 0-', '3000', [0x31, 0x00, 0x30]);
+  checkSpaceInsertion('LDA', 'LDA 0-', '2500', [0x3a, 0x00, 0x25]);
+  checkSpaceInsertion('STA', 'STA 0-', '2501', [0x32, 0x01, 0x25]);
+  checkSpaceInsertion('LHLD', 'LHLD 0-', '2500', [0x2a, 0x00, 0x25]);
+  checkSpaceInsertion('SHLD', 'SHLD 0-', '2500', [0x22, 0x00, 0x25]);
+  checkSpaceInsertion('LXI', 'LXI ');
+  checkSpaceInsertion('MOV B', 'MOV B ');
+  checkSpaceInsertion('MVI A', 'MVI A ');
+  checkSpaceInsertion('ADI', 'ADI ');
+  checkSpaceInsertion('ADD', 'ADD ');
+
   // Also check comma + plain notation vs 0- notation in assembler
   assert.deepEqual(assembleInstruction('LDA 2500').bytes, [0x3a, 0x00, 0x25]);
   assert.deepEqual(assembleInstruction('LDA 0-2500').bytes, [0x3a, 0x00, 0x25]);

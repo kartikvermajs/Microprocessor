@@ -27,7 +27,12 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
 
   const pc = r.PC & 0xffff;
   const currentDis = disassemble8085(memory, pc);
+  const currentOpcode = currentDis.bytes[0] ?? 0;
   const decodedFlags = getFlagsDecoded(r.F);
+  const lastStep =
+    state.executionHistory.length > 0
+      ? state.executionHistory[state.executionHistory.length - 1]
+      : null;
 
   const flags = [
     { name: 'S', val: decodedFlags.S },
@@ -39,6 +44,11 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
 
   const pcWindowStart = Math.max(0, (pc & 0xfff8) - 8);
   const dataWatchStart = state.lastMemAddr & 0xfff8;
+
+  const formatMemList = (events: { addr: number; value: number }[], arrow: string) =>
+    events.length === 0
+      ? 'NONE'
+      : events.map((ev) => `${formatHex4(ev.addr)}${arrow}${formatHex2(ev.value)}`).join(' ');
 
   const renderMemRows = (startAddr: number, rowCount: number, highlightPc: boolean) =>
     Array.from({ length: rowCount }, (_, rIdx) => {
@@ -153,7 +163,9 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
       )}
 
       <div className="diag-section">
-        <div className="diag-section-label">CURRENT INSTRUCTION (@ PC)</div>
+        <div className="diag-section-label">
+          CURRENT INSTRUCTION (@ {formatHex4(pc)} • OPCODE {formatHex2(currentOpcode)}H)
+        </div>
         <div className="diag-curr-inst">
           <span className="inst-addr">{formatHex4(pc)}</span>
           <span className="inst-mnem">{currentDis.mnemonic}</span>
@@ -167,6 +179,40 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
           </div>
         )}
       </div>
+
+      {lastStep && (
+        <div className="diag-section">
+          <div className="diag-section-label">
+            LAST EXECUTED (#{lastStep.step} • {formatHex4(lastStep.addr)} • {formatHex2(lastStep.opcode)}H)
+          </div>
+          <div className="diag-telemetry-grid">
+            <div className="diag-tele-row">
+              <span className="tele-k">OPERANDS</span>
+              <span className="tele-v">{lastStep.operandInfo}</span>
+            </div>
+            <div className="diag-tele-row">
+              <span className="tele-k">ACC (A)</span>
+              <span className="tele-v">
+                {formatHex2(lastStep.prevA)}H → {formatHex2(lastStep.afterA)}H
+              </span>
+            </div>
+            <div className="diag-tele-row">
+              <span className="tele-k">CARRY GEN</span>
+              <span className={`tele-v ${lastStep.carryGenerated ? 'is-cy' : ''}`}>
+                CY = {lastStep.carryGenerated ? '1' : '0'}
+              </span>
+            </div>
+            <div className="diag-tele-row">
+              <span className="tele-k">MEM READS</span>
+              <span className="tele-v">{formatMemList(lastStep.memReads, '→')}</span>
+            </div>
+            <div className="diag-tele-row">
+              <span className="tele-k">MEM WRITES</span>
+              <span className="tele-v">{formatMemList(lastStep.memWrites, '←')}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="diag-section">
         <div className="diag-section-label">REGISTERS &amp; POINTERS</div>
@@ -228,12 +274,13 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
                 <div
                   key={entry.step}
                   className={`diag-history-item ${entry.error ? 'has-err' : entry.halted ? 'is-hlt' : ''}`}
+                  title={`${entry.mnemonic} (${formatHex2(entry.opcode)}H) | ${entry.operandInfo}`}
                 >
                   <span className="hist-step">#{entry.step}</span>
                   <span className="hist-addr">{formatHex4(entry.addr)}</span>
                   <span className="hist-mnem">{entry.mnemonic}</span>
                   <span className="hist-regs">
-                    A:{formatHex2(entry.afterA)} B:{formatHex2(entry.afterB)}
+                    A:{formatHex2(entry.afterA)} CY:{entry.carryGenerated ? 1 : 0}
                   </span>
                 </div>
               ))

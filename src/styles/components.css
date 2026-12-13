@@ -80,7 +80,7 @@
   gap: 10px;
   color: #d7dfe6;
   font-family: 'Consolas', 'Courier New', monospace;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .diag-header {
@@ -225,6 +225,39 @@
   color: #ff9999;
 }
 
+.diag-telemetry-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.diag-tele-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+}
+
+.tele-k {
+  color: #7d8996;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tele-v {
+  color: #d8e3ec;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tele-v.is-cy {
+  color: #ffe27a;
+  font-weight: 700;
+}
+
 .diag-reg-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -322,7 +355,7 @@
 
 .diag-history-section {
   flex: 1 1 auto;
-  min-height: 90px;
+  min-height: 110px;
   display: flex;
   flex-direction: column;
 }

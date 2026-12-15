@@ -107,12 +107,12 @@ const SECTION_7_VECTORS = [
 
 test('Section 5: All required 16-bit addition instructions encode, decode, and preserve exact flag semantics', () => {
   const instrs = [
-    ['LHLD 2050H', [0x2a, 0x50, 0x20], 'LHLD 2050'],
-    ['SHLD 3000H', [0x22, 0x00, 0x30], 'SHLD 3000'],
-    ['LDA 2050H', [0x3a, 0x50, 0x20], 'LDA 2050'],
-    ['STA 3002H', [0x32, 0x02, 0x30], 'STA 3002'],
-    ['LXI H,2050H', [0x21, 0x50, 0x20], 'LXI H,2050'],
-    ['MVI A,00H', [0x3e, 0x00], 'MVI A,00'],
+    ['LHLD 2050', [0x2a, 0x50, 0x20], 'LHLD 2050'],
+    ['SHLD 3000', [0x22, 0x00, 0x30], 'SHLD 3000'],
+    ['LDA 2050', [0x3a, 0x50, 0x20], 'LDA 2050'],
+    ['STA 3002', [0x32, 0x02, 0x30], 'STA 3002'],
+    ['LXI H 2050', [0x21, 0x50, 0x20], 'LXI H 2050'],
+    ['MVI A 00', [0x3e, 0x00], 'MVI A 00'],
     ['MOV B,A', [0x47], 'MOV B,A'],
     ['XCHG', [0xeb], 'XCHG'],
     ['DAD B', [0x09], 'DAD B'],
@@ -125,11 +125,11 @@ test('Section 5: All required 16-bit addition instructions encode, decode, and p
     ['DCR B', [0x05], 'DCR B'],
     ['INX H', [0x23], 'INX H'],
     ['DCX H', [0x2b], 'DCX H'],
-    ['JMP 2010H', [0xc3, 0x10, 0x20], 'JMP 2010'],
-    ['JC 2010H', [0xda, 0x10, 0x20], 'JC 2010'],
-    ['JNC 2011H', [0xd2, 0x11, 0x20], 'JNC 2011'],
-    ['JZ 2010H', [0xca, 0x10, 0x20], 'JZ 2010'],
-    ['JNZ 2010H', [0xc2, 0x10, 0x20], 'JNZ 2010'],
+    ['JMP 2010', [0xc3, 0x10, 0x20], 'JMP 2010'],
+    ['JC 2010', [0xda, 0x10, 0x20], 'JC 2010'],
+    ['JNC 2011', [0xd2, 0x11, 0x20], 'JNC 2011'],
+    ['JZ 2010', [0xca, 0x10, 0x20], 'JZ 2010'],
+    ['JNZ 2010', [0xc2, 0x10, 0x20], 'JNZ 2010'],
     ['HLT', [0x76], 'HLT'],
   ];
 
@@ -164,7 +164,7 @@ test('Section 3 & 7: Reference Program 1 (DAD) LCD entry with 0- prefix, exact m
     ['2004', 'LHLD', ' 0-', '2052', [0x2a, 0x52, 0x20], '2007', 'LHLD 2052'],
     ['2007', 'DAD D', null, null, [0x19], '2008', 'DAD D'],
     ['2008', 'SHLD', ' 0-', '3000', [0x22, 0x00, 0x30], '200B', 'SHLD 3000'],
-    ['200B', 'MVI A,00H', null, null, [0x3e, 0x00], '200D', 'MVI A,00'],
+    ['200B', 'MVI A 00', null, null, [0x3e, 0x00], '200D', 'MVI A 00'],
     ['200D', 'JNC', ' 0-', '2011', [0xd2, 0x11, 0x20], '2010', 'JNC 2011'],
     ['2010', 'INR A', null, null, [0x3c], '2011', 'INR A'],
     ['2011', 'STA', ' 0-', '3002', [0x32, 0x02, 0x30], '2014', 'STA 3002'],
@@ -238,20 +238,20 @@ test('Section 3 & 7: Reference Program 1 (DAD) LCD entry with 0- prefix, exact m
 
 test('Section 4 & 7: Reference Program 2 (ADD + ADC) exact machine code, disasm, and all 8 vectors', () => {
   const refAddAdc = [
-    'LDA 2050H',
+    'LDA 2050',
     'MOV B,A',
-    'LDA 2052H',
+    'LDA 2052',
     'ADD B',
-    'STA 3000H',
-    'LDA 2051H',
+    'STA 3000',
+    'LDA 2051',
     'MOV B,A',
-    'LDA 2053H',
+    'LDA 2053',
     'ADC B',
-    'STA 3001H',
-    'MVI A,00H',
-    'JNC 201CH',
+    'STA 3001',
+    'MVI A 00',
+    'JNC 201C',
     'INR A',
-    'STA 3002H',
+    'STA 3002',
     'HLT',
   ];
 
@@ -309,54 +309,54 @@ test('Section 2 Methods 1-6: DAD variants, register pairs, memory pointers, and 
 
   // Method 4: Using BC + HL register pairs (via DAD B)
   const methodDadB = [
-    'LXI H,2050H', // 2000 (3)
+    'LXI H 2050', // 2000 (3)
     'MOV C,M',     // 2003 (1)
     'INX H',       // 2004 (1)
     'MOV B,M',     // 2005 (1) -> BC = num1
-    'LHLD 2052H',  // 2006 (3) -> HL = num2
+    'LHLD 2052',  // 2006 (3) -> HL = num2
     'DAD B',       // 2009 (1) -> HL = BC + HL
-    'SHLD 3000H',  // 200A (3)
-    'MVI A,00H',   // 200D (2)
+    'SHLD 3000',  // 200A (3)
+    'MVI A 00',   // 200D (2)
     'ADC A',       // 200F (1) -> A = 0 + 0 + CY
-    'STA 3002H',   // 2010 (3)
+    'STA 3002',   // 2010 (3)
     'HLT',         // 2013 (1)
   ];
 
   // Method 5: Memory pointers (HL for num1, DE for num2 via LDAX D)
   const methodPointers = [
-    'LXI H,2050H', // 2000 (3)
-    'LXI D,2052H', // 2003 (3)
+    'LXI H 2050', // 2000 (3)
+    'LXI D 2052', // 2003 (3)
     'LDAX D',      // 2006 (1)
     'ADD M',       // 2007 (1) -> low1 + low2
-    'STA 3000H',   // 2008 (3)
+    'STA 3000',   // 2008 (3)
     'INX H',       // 200B (1) -> preserves CY
     'INX D',       // 200C (1) -> preserves CY
     'LDAX D',      // 200D (1)
     'ADC M',       // 200E (1) -> hi1 + hi2 + CY
-    'STA 3001H',   // 200F (3)
-    'MVI A,00H',   // 2012 (2)
+    'STA 3001',   // 200F (3)
+    'MVI A 00',   // 2012 (2)
     'ADC A',       // 2014 (1) -> final CY
-    'STA 3002H',   // 2015 (3)
+    'STA 3002',   // 2015 (3)
     'HLT',         // 2018 (1)
   ];
 
   // Method 6: Intermediate memory storage maintaining running 16-bit result in 3000H..3001H
   const methodIntermediateRam = [
     // Copy num1 into 3000H..3001H first
-    'LHLD 2050H',
-    'SHLD 3000H',
+    'LHLD 2050',
+    'SHLD 3000',
     // Now add num2 (2052H..2053H) into RAM 3000H..3001H using HL pointing to 3000H
-    'LXI H,3000H',
-    'LDA 2052H',
+    'LXI H 3000',
+    'LDA 2052',
     'ADD M',
     'MOV M,A',
     'INX H',
-    'LDA 2053H',
+    'LDA 2053',
     'ADC M',
     'MOV M,A',
-    'MVI A,00H',
+    'MVI A 00',
     'ADC A',
-    'STA 3002H',
+    'STA 3002',
     'HLT',
   ];
 
@@ -417,18 +417,18 @@ test('Section 6: Custom memory addresses & Practice Setup with separate first/se
     const outCarryHex = formatHex4(outAddr + 2);
     // Relative DAD program offsets:
     // +0: LHLD in1 (3), +3: XCHG (1), +4: LHLD in2 (3), +7: DAD D (1),
-    // +8: SHLD out (3), +11: MVI A,00 (2), +13: JNC p+17 (3), +16: INR A (1),
+    // +8: SHLD out (3), +11: MVI A 00 (2), +13: JNC p+17 (3), +16: INR A (1),
     // +17: STA out+2 (3), +20: HLT (1)
     const lines = [
-      `LHLD ${cfg.in1Hex}H`,
+      `LHLD ${cfg.in1Hex}`,
       'XCHG',
-      `LHLD ${cfg.in2Hex}H`,
+      `LHLD ${cfg.in2Hex}`,
       'DAD D',
-      `SHLD ${cfg.outHex}H`,
-      'MVI A,00H',
-      `JNC ${formatHex4(pAddr + 17)}H`,
+      `SHLD ${cfg.outHex}`,
+      'MVI A 00',
+      `JNC ${formatHex4(pAddr + 17)}`,
       'INR A',
-      `STA ${outCarryHex}H`,
+      `STA ${outCarryHex}`,
       'HLT',
     ];
 
@@ -460,20 +460,20 @@ test('Section 6: Custom memory addresses & Practice Setup with separate first/se
 
 test('Section 9: STEP execution telemetry shows BC/DE/HL pairs, SP/PC, mem R/W, and low-to-high CY flow', () => {
   const refAddAdc = [
-    'LDA 2050H',
+    'LDA 2050',
     'MOV B,A',
-    'LDA 2052H',
+    'LDA 2052',
     'ADD B',
-    'STA 3000H',
-    'LDA 2051H',
+    'STA 3000',
+    'LDA 2051',
     'MOV B,A',
-    'LDA 2053H',
+    'LDA 2053',
     'ADC B',
-    'STA 3001H',
-    'MVI A,00H',
-    'JNC 201CH',
+    'STA 3001',
+    'MVI A 00',
+    'JNC 201C',
     'INR A',
-    'STA 3002H',
+    'STA 3002',
     'HLT',
   ];
 

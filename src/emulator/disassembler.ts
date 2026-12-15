@@ -60,13 +60,13 @@ export function disassemble8085(memory: Uint8Array, addr: number): DisassembledI
   }
 
   if ((op & 0xc7) === 0x06) {
-    return two(`MVI ${REG_NAMES[(op >> 3) & 0x07]},${imm8}`);
+    return two(`MVI ${REG_NAMES[(op >> 3) & 0x07]} ${imm8}`);
   }
 
   if ((op & 0xc7) === 0x04) return one(`INR ${REG_NAMES[(op >> 3) & 0x07]}`);
   if ((op & 0xc7) === 0x05) return one(`DCR ${REG_NAMES[(op >> 3) & 0x07]}`);
 
-  if ((op & 0xcf) === 0x01) return three(`LXI ${RP_NAMES[(op >> 4) & 0x03]},${imm16}`);
+  if ((op & 0xcf) === 0x01) return three(`LXI ${RP_NAMES[(op >> 4) & 0x03]} ${imm16}`);
   if ((op & 0xcf) === 0x03) return one(`INX ${RP_NAMES[(op >> 4) & 0x03]}`);
   if ((op & 0xcf) === 0x0b) return one(`DCX ${RP_NAMES[(op >> 4) & 0x03]}`);
   if ((op & 0xcf) === 0x09) return one(`DAD ${RP_NAMES[(op >> 4) & 0x03]}`);

@@ -59,7 +59,10 @@ export function assembleInstruction(input: string): AssembleResult {
   if (
     rawTokens.length >= 1 &&
     rawTokens.length <= 3 &&
-    rawTokens.every((t) => /^[0-9A-F]{2}$/.test(t))
+    rawTokens.every((t) => /^[0-9A-F]{2}$/.test(t)) &&
+    !(rawTokens[0] in ADDR16_OPCODES) &&
+    !(rawTokens[0] in IMM8_OPCODES) &&
+    !UNSUPPORTED_MNEMONICS.has(rawTokens[0])
   ) {
     const bytes = rawTokens.map((t) => parseInt(t, 16));
     return { ok: true, bytes, normalized: rawTokens.join(' ') };
@@ -106,7 +109,7 @@ export function assembleInstruction(input: string): AssembleResult {
     return {
       ok: true,
       bytes: [opcode, imm],
-      normalized: `MVI ${ops[0]},${imm.toString(16).toUpperCase().padStart(2, '0')}`,
+      normalized: `MVI ${ops[0]} ${imm.toString(16).toUpperCase().padStart(2, '0')}`,
     };
   }
 
@@ -122,7 +125,7 @@ export function assembleInstruction(input: string): AssembleResult {
     return {
       ok: true,
       bytes: [opcode, addr & 0xff, (addr >> 8) & 0xff],
-      normalized: `LXI ${ops[0]},${addr.toString(16).toUpperCase().padStart(4, '0')}`,
+      normalized: `LXI ${ops[0]} ${addr.toString(16).toUpperCase().padStart(4, '0')}`,
     };
   }
 

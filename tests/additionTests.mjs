@@ -164,12 +164,12 @@ test('Section 5: Accurate 8085 flag calculations (S, Z, AC, P, CY) and DAD CY-on
 
 test('Programs 1–4 & Acceptance Tests A–B: Register, Immediate, Memory, and Carry Addition', () => {
   // Program 1: Registers
-  let s = assembleAndRun(['MVI B,05', 'MVI C,03', 'MOV A,B', 'ADD C', 'STA 2500', 'HLT']);
+  let s = assembleAndRun(['MVI B 05', 'MVI C 03', 'MOV A,B', 'ADD C', 'STA 2500', 'HLT']);
   assert.equal(s.memory[0x2500], 0x08);
   assert.equal(s.registers.PC, 0x200a);
 
   // Program 2: Immediate ADI
-  s = assembleAndRun(['MVI A,05', 'ADI 03', 'STA 2500', 'HLT']);
+  s = assembleAndRun(['MVI A 05', 'ADI 03', 'STA 2500', 'HLT']);
   assert.equal(s.memory[0x2500], 0x08);
 
   // Program 3 & Acceptance Test A: Two numbers in memory (05 + 03 = 08)
@@ -181,7 +181,7 @@ test('Programs 1–4 & Acceptance Tests A–B: Register, Immediate, Memory, and 
 
   // Program 4: Addition with carry using JNC (8F + 9A = 129 -> 2502=29, 2503=01)
   const carryProg = [
-    'MVI C,00',
+    'MVI C 00',
     'LDA 2500',
     'MOV B,A',
     'LDA 2501',
@@ -205,20 +205,20 @@ test('Programs 1–4 & Acceptance Tests A–B: Register, Immediate, Memory, and 
 
 test('Programs 5–7 & Acceptance Test C: ADC, ACI (with STC), and Memory-Indirect ADD M / ADC M', () => {
   // Program 5 & Acceptance Test C: ADC B with CY=0 and CY=1
-  let s = assembleAndRun(['MVI A,05', 'MVI B,03', 'ADC B', 'HLT']);
+  let s = assembleAndRun(['MVI A 05', 'MVI B 03', 'ADC B', 'HLT']);
   assert.equal(s.registers.A, 0x08);
 
-  s = assembleAndRun(['MVI A,05', 'MVI B,03', 'STC', 'ADC B', 'HLT']);
+  s = assembleAndRun(['MVI A 05', 'MVI B 03', 'STC', 'ADC B', 'HLT']);
   assert.equal(s.registers.A, 0x09);
 
   // Program 6: ACI with STC
-  s = assembleAndRun(['MVI A,05', 'STC', 'ACI 03', 'HLT']);
+  s = assembleAndRun(['MVI A 05', 'STC', 'ACI 03', 'HLT']);
   assert.equal(s.registers.A, 0x09);
   assert.equal(s.registers.F & 1, 0);
 
   // Program 7: ADD M and ADC M reading actual RAM pointed to by HL
   s = assembleAndRun(
-    ['LXI H,2500', 'MVI A,FF', 'ADD M', 'INX H', 'ADC M', 'STA 2502', 'HLT'],
+    ['LXI H 2500', 'MVI A FF', 'ADD M', 'INX H', 'ADC M', 'STA 2502', 'HLT'],
     { 2500: '02', 2501: '04' } // FF+02 = 01 (CY=1), then 01+04+1 = 06
   );
   assert.equal(s.memory[0x2502], 0x06);
@@ -226,13 +226,13 @@ test('Programs 5–7 & Acceptance Test C: ADC, ACI (with STC), and Memory-Indire
 
 test('Programs 8–10 & Acceptance Tests D–E: DAD (B/D/H/SP), 16-bit ADD+ADC, 24-bit & 32-bit Multi-Byte', () => {
   // Program 8 & Acceptance Test D: DAD B (1234 + 1111 = 2345, little-endian 45 23)
-  let s = assembleAndRun(['LXI H,1234', 'LXI B,1111', 'DAD B', 'SHLD 2500', 'HLT']);
+  let s = assembleAndRun(['LXI H 1234', 'LXI B 1111', 'DAD B', 'SHLD 2500', 'HLT']);
   assert.equal(s.memory[0x2500], 0x45);
   assert.equal(s.memory[0x2501], 0x23);
   assert.equal(s.registers.F & 1, 0);
 
   // Acceptance Test E: DAD B overflow (FFFF + 0001 = 0000, CY=1)
-  s = assembleAndRun(['LXI H,FFFF', 'LXI B,0001', 'DAD B', 'SHLD 2500', 'HLT']);
+  s = assembleAndRun(['LXI H FFFF', 'LXI B 0001', 'DAD B', 'SHLD 2500', 'HLT']);
   assert.equal(s.registers.H, 0x00);
   assert.equal(s.registers.L, 0x00);
   assert.equal(s.memory[0x2500], 0x00);
@@ -240,20 +240,20 @@ test('Programs 8–10 & Acceptance Tests D–E: DAD (B/D/H/SP), 16-bit ADD+ADC, 
   assert.equal(s.registers.F & 1, 1);
 
   // DAD D, DAD H, DAD SP
-  s = assembleAndRun(['LXI H,1000', 'LXI D,2222', 'DAD D', 'HLT']);
+  s = assembleAndRun(['LXI H 1000', 'LXI D 2222', 'DAD D', 'HLT']);
   assert.equal((s.registers.H << 8) | s.registers.L, 0x3222);
 
-  s = assembleAndRun(['LXI H,1234', 'DAD H', 'HLT']);
+  s = assembleAndRun(['LXI H 1234', 'DAD H', 'HLT']);
   assert.equal((s.registers.H << 8) | s.registers.L, 0x2468);
 
-  s = assembleAndRun(['LXI SP,0010', 'LXI H,0025', 'DAD SP', 'HLT']);
+  s = assembleAndRun(['LXI SP 0010', 'LXI H 0025', 'DAD SP', 'HLT']);
   assert.equal((s.registers.H << 8) | s.registers.L, 0x0035);
 
   // Program 9: 16-bit addition using ADD + ADC (12F5 + 0123 = 1418 -> [2504]=18, [2505]=14)
   s = assembleAndRun(
     [
       'LDA 2500',
-      'LXI H,2502',
+      'LXI H 2502',
       'ADD M',
       'STA 2504',
       'LDA 2501',
@@ -270,9 +270,9 @@ test('Programs 8–10 & Acceptance Tests D–E: DAD (B/D/H/SP), 16-bit ADD+ADC, 
   // Program 10a: 24-bit multi-byte addition (01F0A0 + 022080 = 041120)
   s = assembleAndRun(
     [
-      'LXI H,2500',
-      'LXI D,2503',
-      'LXI B,2506',
+      'LXI H 2500',
+      'LXI D 2503',
+      'LXI B 2506',
       'LDAX D', 'ADD M', 'STAX B',
       'INX H', 'INX D', 'INX B',
       'LDAX D', 'ADC M', 'STAX B',
@@ -292,9 +292,9 @@ test('Programs 8–10 & Acceptance Tests D–E: DAD (B/D/H/SP), 16-bit ADD+ADC, 
   // Program 10b: 32-bit multi-byte addition (12FF8001 + 010190FF = 14011100)
   s = assembleAndRun(
     [
-      'LXI H,2500',
-      'LXI D,2504',
-      'LXI B,2508',
+      'LXI H 2500',
+      'LXI D 2504',
+      'LXI B 2508',
       'LDAX D', 'ADD M', 'STAX B',
       'INX H', 'INX D', 'INX B',
       'LDAX D', 'ADC M', 'STAX B',
@@ -317,39 +317,39 @@ test('Programs 8–10 & Acceptance Tests D–E: DAD (B/D/H/SP), 16-bit ADD+ADC, 
 
 test('Programs 11–12: Signed two\'s-complement addition & Packed BCD addition with DAA', () => {
   // Program 11: Signed addition (+5 + (-3) = +2; +3 + (-5) = -2 = FE; (-5) + (-3) = -8 = F8)
-  let s = assembleAndRun(['MVI A,05', 'MVI B,FD', 'ADD B', 'HLT']);
+  let s = assembleAndRun(['MVI A 05', 'MVI B FD', 'ADD B', 'HLT']);
   assert.equal(s.registers.A, 0x02);
   assert.equal((s.registers.F >> 7) & 1, 0); // S=0 (positive)
 
-  s = assembleAndRun(['MVI A,03', 'MVI B,FB', 'ADD B', 'HLT']);
+  s = assembleAndRun(['MVI A 03', 'MVI B FB', 'ADD B', 'HLT']);
   assert.equal(s.registers.A, 0xfe); // -2 in 8-bit two's complement
   assert.equal((s.registers.F >> 7) & 1, 1); // S=1 (negative)
   assert.equal(s.registers.F & 1, 0);        // CY=0
 
-  s = assembleAndRun(['MVI A,FB', 'MVI B,FD', 'ADD B', 'HLT']);
+  s = assembleAndRun(['MVI A FB', 'MVI B FD', 'ADD B', 'HLT']);
   assert.equal(s.registers.A, 0xf8); // -8 in 8-bit two's complement
   assert.equal((s.registers.F >> 7) & 1, 1); // S=1
   assert.equal(s.registers.F & 1, 1);        // CY=1
 
   // Signed overflow case (+127 + +1 = 80H): S=1, CY=0 (no dedicated V flag on 8085)
-  s = assembleAndRun(['MVI A,7F', 'ADI 01', 'HLT']);
+  s = assembleAndRun(['MVI A 7F', 'ADI 01', 'HLT']);
   assert.equal(s.registers.A, 0x80);
   assert.equal((s.registers.F >> 7) & 1, 1);
   assert.equal(s.registers.F & 1, 0);
 
   // Program 12: Packed BCD addition with DAA
   // 28 + 37 = 65 (28H + 37H = 5FH -> DAA -> 65H, CY=0)
-  s = assembleAndRun(['MVI A,28', 'MVI B,37', 'ADD B', 'DAA', 'STA 2500', 'HLT']);
+  s = assembleAndRun(['MVI A 28', 'MVI B 37', 'ADD B', 'DAA', 'STA 2500', 'HLT']);
   assert.equal(s.memory[0x2500], 0x65);
   assert.equal(s.registers.F & 1, 0);
 
   // 89 + 45 = 134 (89H + 45H = CEH -> DAA -> 34H, CY=1)
-  s = assembleAndRun(['MVI A,89', 'ADI 45', 'DAA', 'STA 2500', 'HLT']);
+  s = assembleAndRun(['MVI A 89', 'ADI 45', 'DAA', 'STA 2500', 'HLT']);
   assert.equal(s.memory[0x2500], 0x34);
   assert.equal(s.registers.F & 1, 1);
 
   // 99 + 01 = 100 (99H + 01H = 9AH -> DAA -> 00H, CY=1, Z=1)
-  s = assembleAndRun(['MVI A,99', 'ADI 01', 'DAA', 'HLT']);
+  s = assembleAndRun(['MVI A 99', 'ADI 01', 'DAA', 'HLT']);
   assert.equal(s.registers.A, 0x00);
   assert.equal(s.registers.F & 1, 1);
   assert.equal((s.registers.F >> 6) & 1, 1);
@@ -361,7 +361,7 @@ test('Section 7: Step-by-step CPU diagnostics telemetry captures opcode, operand
   s = handleTrainerKey(s, 'A');
   s = typeString(s, '2000');
   s = handleTrainerKey(s, 'Enter');
-  for (const line of ['LXI H,2500', 'MVI A,FF', 'ADD M', 'STA 2501', 'HLT']) {
+  for (const line of ['LXI H 2500', 'MVI A FF', 'ADD M', 'STA 2501', 'HLT']) {
     s = typeString(s, line);
     s = handleTrainerKey(s, 'Enter');
   }
@@ -371,12 +371,12 @@ test('Section 7: Step-by-step CPU diagnostics telemetry captures opcode, operand
   s = typeString(s, '05');
   s = handleTrainerKey(s, 'Enter');
 
-  // Step 1: LXI H,2500
+  // Step 1: LXI H 2500
   s = stepTrainerInstruction(s);
   assert.equal(s.executionHistory[0].opcode, 0x21);
   assert.equal(s.executionHistory[0].operandInfo, 'HL=2500');
 
-  // Step 2: MVI A,FF
+  // Step 2: MVI A FF
   s = stepTrainerInstruction(s);
   assert.equal(s.executionHistory[1].opcode, 0x3e);
   assert.equal(s.executionHistory[1].prevA, 0x00);

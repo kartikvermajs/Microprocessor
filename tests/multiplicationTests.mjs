@@ -90,19 +90,19 @@ function runMultiply(lines, n1, n2, startHex = '2000', in1Hex = '2050', in2Hex =
 }
 
 const REFERENCE_MUL_PROGRAM = [
-  'LDA 2050H',
+  'LDA 2050',
   'MOV E,A',
-  'MVI D,00H',
-  'LDA 2051H',
+  'MVI D 00',
+  'LDA 2051',
   'MOV C,A',
-  'LXI H,0000H',
+  'LXI H 0000',
   'MOV A,C',
   'ORA A',
-  'JZ 2017H',
+  'JZ 2017',
   'DAD D',
   'DCR C',
-  'JMP 200DH',
-  'SHLD 3000H',
+  'JMP 200D',
+  'SHLD 3000',
   'HLT',
 ];
 
@@ -122,12 +122,12 @@ const MUL_VECTORS = [
 
 test('Section 4: Required instructions including RLC/RRC/RAL/RAR and logical ops encode, decode, and set flags', () => {
   const instrs = [
-    ['LDA 2050H', [0x3a, 0x50, 0x20], 'LDA 2050'],
-    ['STA 3000H', [0x32, 0x00, 0x30], 'STA 3000'],
-    ['LHLD 2050H', [0x2a, 0x50, 0x20], 'LHLD 2050'],
-    ['SHLD 3000H', [0x22, 0x00, 0x30], 'SHLD 3000'],
-    ['LXI H,0000H', [0x21, 0x00, 0x00], 'LXI H,0000'],
-    ['MVI D,00H', [0x16, 0x00], 'MVI D,00'],
+    ['LDA 2050', [0x3a, 0x50, 0x20], 'LDA 2050'],
+    ['STA 3000', [0x32, 0x00, 0x30], 'STA 3000'],
+    ['LHLD 2050', [0x2a, 0x50, 0x20], 'LHLD 2050'],
+    ['SHLD 3000', [0x22, 0x00, 0x30], 'SHLD 3000'],
+    ['LXI H 0000', [0x21, 0x00, 0x00], 'LXI H 0000'],
+    ['MVI D 00', [0x16, 0x00], 'MVI D 00'],
     ['MOV E,A', [0x5f], 'MOV E,A'],
     ['ADD B', [0x80], 'ADD B'],
     ['ADC D', [0x8a], 'ADC D'],
@@ -139,17 +139,17 @@ test('Section 4: Required instructions including RLC/RRC/RAL/RAR and logical ops
     ['DCX H', [0x2b], 'DCX H'],
     ['DAD D', [0x19], 'DAD D'],
     ['ORA A', [0xb7], 'ORA A'],
-    ['ORI 01H', [0xf6, 0x01], 'ORI 01'],
+    ['ORI 01', [0xf6, 0x01], 'ORI 01'],
     ['ANA A', [0xa7], 'ANA A'],
-    ['ANI 01H', [0xe6, 0x01], 'ANI 01'],
+    ['ANI 01', [0xe6, 0x01], 'ANI 01'],
     ['XRA A', [0xaf], 'XRA A'],
-    ['XRI FFH', [0xee, 0xff], 'XRI FF'],
+    ['XRI FF', [0xee, 0xff], 'XRI FF'],
     ['CMP C', [0xb9], 'CMP C'],
-    ['JMP 200DH', [0xc3, 0x0d, 0x20], 'JMP 200D'],
-    ['JZ 2017H', [0xca, 0x17, 0x20], 'JZ 2017'],
-    ['JNZ 200DH', [0xc2, 0x0d, 0x20], 'JNZ 200D'],
-    ['JC 2010H', [0xda, 0x10, 0x20], 'JC 2010'],
-    ['JNC 2010H', [0xd2, 0x10, 0x20], 'JNC 2010'],
+    ['JMP 200D', [0xc3, 0x0d, 0x20], 'JMP 200D'],
+    ['JZ 2017', [0xca, 0x17, 0x20], 'JZ 2017'],
+    ['JNZ 200D', [0xc2, 0x0d, 0x20], 'JNZ 200D'],
+    ['JC 2010', [0xda, 0x10, 0x20], 'JC 2010'],
+    ['JNC 2010', [0xd2, 0x10, 0x20], 'JNC 2010'],
     ['RLC', [0x07], 'RLC'],
     ['RRC', [0x0f], 'RRC'],
     ['RAL', [0x17], 'RAL'],
@@ -196,10 +196,10 @@ test('Section 3, 6 & 7: Reference multiplication LCD entry, 0- prefix, exact mac
   const steps = [
     ['2000', 'LDA', ' 0-', '2050', [0x3a, 0x50, 0x20], '2003', 'LDA 2050'],
     ['2003', 'MOV E,A', null, null, [0x5f], '2004', 'MOV E,A'],
-    ['2004', 'MVI D,00H', null, null, [0x16, 0x00], '2006', 'MVI D,00'],
+    ['2004', 'MVI D 00', null, null, [0x16, 0x00], '2006', 'MVI D 00'],
     ['2006', 'LDA', ' 0-', '2051', [0x3a, 0x51, 0x20], '2009', 'LDA 2051'],
     ['2009', 'MOV C,A', null, null, [0x4f], '200A', 'MOV C,A'],
-    ['200A', 'LXI H', ' 0-', '0000', [0x21, 0x00, 0x00], '200D', 'LXI H,0000'],
+    ['200A', 'LXI H', ' 0-', '0000', [0x21, 0x00, 0x00], '200D', 'LXI H 0000'],
     ['200D', 'MOV A,C', null, null, [0x79], '200E', 'MOV A,C'],
     ['200E', 'ORA A', null, null, [0xb7], '200F', 'ORA A'],
     ['200F', 'JZ', ' 0-', '2017', [0xca, 0x17, 0x20], '2012', 'JZ 2017'],
@@ -278,139 +278,139 @@ test('Section 3, 6 & 7: Reference multiplication LCD entry, 0- prefix, exact mac
 test('Section 2 Methods 1-5: ADD/ADC loop, BC/DE/HL pairs, Binary Shift-and-Add, and Memory-based multiplication', () => {
   // Method 2: Repeated addition using ADD (low byte) + ADC (high byte carry propagation)
   const methodAddAdc = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV E,A',   // 2003 (1) -> E = multiplicand
-    'LDA 2051H', // 2004 (3)
+    'LDA 2051', // 2004 (3)
     'MOV B,A',   // 2007 (1) -> B = counter
-    'MVI C,00H', // 2008 (2) -> C = low product
-    'MVI D,00H', // 200A (2) -> D = high product
+    'MVI C 00', // 2008 (2) -> C = low product
+    'MVI D 00', // 200A (2) -> D = high product
     'MOV A,B',   // 200C (1) -> loop @ 200C
     'ORA A',     // 200D (1)
-    'JZ 201BH',  // 200E (3)
+    'JZ 201B',  // 200E (3)
     'MOV A,C',   // 2011 (1)
     'ADD E',     // 2012 (1)
     'MOV C,A',   // 2013 (1)
-    'MVI A,00H', // 2014 (2) -> preserves CY
+    'MVI A 00', // 2014 (2) -> preserves CY
     'ADC D',     // 2016 (1)
     'MOV D,A',   // 2017 (1)
     'DCR B',     // 2018 (1)
-    'JMP 200CH', // 2019 (3)
+    'JMP 200C', // 2019 (3)
     'MOV A,C',   // 201C? Wait: 2019 + 3 = 201C -> fix JZ target below!
   ];
   void methodAddAdc;
 
   const methodAddAdcFixed = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV E,A',   // 2003 (1)
-    'LDA 2051H', // 2004 (3)
+    'LDA 2051', // 2004 (3)
     'MOV B,A',   // 2007 (1)
-    'MVI C,00H', // 2008 (2)
-    'MVI D,00H', // 200A (2)
+    'MVI C 00', // 2008 (2)
+    'MVI D 00', // 200A (2)
     'MOV A,B',   // 200C (1)
     'ORA A',     // 200D (1)
-    'JZ 201CH',  // 200E (3)
+    'JZ 201C',  // 200E (3)
     'MOV A,C',   // 2011 (1)
     'ADD E',     // 2012 (1)
     'MOV C,A',   // 2013 (1)
-    'MVI A,00H', // 2014 (2)
+    'MVI A 00', // 2014 (2)
     'ADC D',     // 2016 (1)
     'MOV D,A',   // 2017 (1)
     'DCR B',     // 2018 (1)
-    'JMP 200CH', // 2019 (3) -> next 201C
+    'JMP 200C', // 2019 (3) -> next 201C
     'MOV A,C',   // 201C (1)
-    'STA 3000H', // 201D (3)
+    'STA 3000', // 201D (3)
     'MOV A,D',   // 2020 (1)
-    'STA 3001H', // 2021 (3)
+    'STA 3001', // 2021 (3)
     'HLT',       // 2024 (1)
   ];
 
   // Method 3: Multiplication using BC (multiplicand), D (multiplier), HL (product) with DAD B
   const methodRegisterPairs = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV C,A',   // 2003 (1)
-    'MVI B,00H', // 2004 (2) -> BC = multiplicand
-    'LDA 2051H', // 2006 (3)
+    'MVI B 00', // 2004 (2) -> BC = multiplicand
+    'LDA 2051', // 2006 (3)
     'MOV D,A',   // 2009 (1) -> D = multiplier
-    'LXI H,0000H', // 200A (3) -> HL = product
+    'LXI H 0000', // 200A (3) -> HL = product
     'MOV A,D',   // 200D (1)
     'ORA A',     // 200E (1)
-    'JZ 2017H',  // 200F (3)
+    'JZ 2017',  // 200F (3)
     'DAD B',     // 2012 (1)
     'DCR D',     // 2013 (1)
-    'JMP 200DH', // 2014 (3)
-    'SHLD 3000H', // 2017 (3)
+    'JMP 200D', // 2014 (3)
+    'SHLD 3000', // 2017 (3)
     'HLT',       // 201A (1)
   ];
 
   // Method 4: Binary shift-and-add multiplication (8 iterations using DAD H, RLC, JNC, DAD D)
   const methodShiftAndAdd = [
-    'LDA 2050H',   // 2000 (3)
+    'LDA 2050',   // 2000 (3)
     'MOV E,A',     // 2003 (1)
-    'MVI D,00H',   // 2004 (2) -> DE = 16-bit multiplicand
-    'LDA 2051H',   // 2006 (3)
+    'MVI D 00',   // 2004 (2) -> DE = 16-bit multiplicand
+    'LDA 2051',   // 2006 (3)
     'MOV C,A',     // 2009 (1) -> C = multiplier bits
-    'LXI H,0000H', // 200A (3) -> HL = 16-bit product
-    'MVI B,08H',   // 200D (2) -> 8 bits
+    'LXI H 0000', // 200A (3) -> HL = 16-bit product
+    'MVI B 08',   // 200D (2) -> 8 bits
     'DAD H',       // 200F (1) -> loop @ 200F: shift HL left 1
     'MOV A,C',     // 2010 (1)
     'RLC',         // 2011 (1) -> MSB into CY
     'MOV C,A',     // 2012 (1)
-    'JNC 2017H',   // 2013 (3) -> skip DAD D if bit=0
+    'JNC 2017',   // 2013 (3) -> skip DAD D if bit=0
     'DAD D',       // 2016 (1) -> add DE if bit=1
     'DCR B',       // 2017 (1)
-    'JNZ 200FH',   // 2018 (3)
-    'SHLD 3000H',  // 201B (3)
+    'JNZ 200F',   // 2018 (3)
+    'SHLD 3000',  // 201B (3)
     'HLT',         // 201E (1)
   ];
 
   // Method 5: Memory-based multiplication using HL pointer + intermediate RAM partial product at 3000H..3001H
   const methodMemoryBased = [
-    'LXI H,0000H', // 2000 (3)
-    'SHLD 3000H',  // 2003 (3) -> RAM [3000..3001] = 0000H
-    'LXI H,2050H', // 2006 (3)
+    'LXI H 0000', // 2000 (3)
+    'SHLD 3000',  // 2003 (3) -> RAM [3000..3001] = 0000H
+    'LXI H 2050', // 2006 (3)
     'MOV E,M',     // 2009 (1) -> E = [2050]
     'INX H',       // 200A (1)
     'MOV B,M',     // 200B (1) -> B = [2051] counter
     'MOV A,B',     // 200C (1) -> loop @ 200C
     'ORA A',       // 200D (1)
-    'JZ 201EH',    // 200E (3)
-    'LXI H,3000H', // 2011 (3)
+    'JZ 201E',    // 200E (3)
+    'LXI H 3000', // 2011 (3)
     'MOV A,M',     // 2014 (1)
     'ADD E',       // 2015 (1)
     'MOV M,A',     // 2016 (1)
     'INX H',       // 2017 (1) -> preserves CY
-    'MVI A,00H',   // 2018 (2)
+    'MVI A 00',   // 2018 (2)
     'ADC M',       // 201A (1)
     'MOV M,A',     // 201B (1)
     'DCR B',       // 201C (1)
-    'JNZ 2011H',   // 201D (3) -> wait: after loop check, let's check address math cleanly
+    'JNZ 2011',   // 201D (3) -> wait: after loop check, let's check address math cleanly
   ];
   void methodMemoryBased;
 
   // Clean memory-based method: check JZ first, then update RAM [3000..3001] with HL pointer
   const methodMemoryClean = [
-    'LXI H,0000H', // 2000 (3)
-    'SHLD 3000H',  // 2003 (3)
-    'LXI H,2050H', // 2006 (3)
+    'LXI H 0000', // 2000 (3)
+    'SHLD 3000',  // 2003 (3)
+    'LXI H 2050', // 2006 (3)
     'MOV E,M',     // 2009 (1)
     'INX H',       // 200A (1)
     'MOV B,M',     // 200B (1) -> B = [2051]
     'MOV A,B',     // 200C (1)
     'ORA A',       // 200D (1)
-    'JZ 2022H',    // 200E (3)
-    'LXI H,3000H', // 2011 (3) -> add loop @ 2011
+    'JZ 2022',    // 200E (3)
+    'LXI H 3000', // 2011 (3) -> add loop @ 2011
     'MOV A,M',     // 2014 (1)
     'ADD E',       // 2015 (1)
     'MOV M,A',     // 2016 (1)
     'INX H',       // 2017 (1)
-    'MVI A,00H',   // 2018 (2)
+    'MVI A 00',   // 2018 (2)
     'ADC M',       // 201A (1)
     'MOV M,A',     // 201B (1)
     'DCR B',       // 201C (1)
-    'JNZ 2011H',   // 201D (3) -> 2020
+    'JNZ 2011',   // 201D (3) -> 2020
     'HLT',         // 2020 (1) -> update JZ target to 2020H!
   ];
-  methodMemoryClean[8] = 'JZ 2020H';
+  methodMemoryClean[8] = 'JZ 2020';
 
   const methods = [
     ['Method 2 (ADD + ADC loop)', methodAddAdcFixed],
@@ -469,23 +469,23 @@ test('Section 5: Custom memory locations & Practice Setup with 1-byte separate i
     const pAddr = parseInt(cfg.progHex, 16);
     const outAddr = parseInt(cfg.outHex, 16);
     // Reference DAD program offsets from pAddr:
-    // +0: LDA in1 (3), +3: MOV E,A (1), +4: MVI D,00 (2), +6: LDA in2 (3), +9: MOV C,A (1),
-    // +10: LXI H,0000 (3), +13: MOV A,C (1), +14: ORA A (1), +15: JZ p+23 (3),
+    // +0: LDA in1 (3), +3: MOV E,A (1), +4: MVI D 00 (2), +6: LDA in2 (3), +9: MOV C,A (1),
+    // +10: LXI H 0000 (3), +13: MOV A,C (1), +14: ORA A (1), +15: JZ p+23 (3),
     // +18: DAD D (1), +19: DCR C (1), +20: JMP p+13 (3), +23: SHLD out (3), +26: HLT (1)
     const lines = [
-      `LDA ${cfg.in1Hex}H`,
+      `LDA ${cfg.in1Hex}`,
       'MOV E,A',
-      'MVI D,00H',
-      `LDA ${cfg.in2Hex}H`,
+      'MVI D 00',
+      `LDA ${cfg.in2Hex}`,
       'MOV C,A',
-      'LXI H,0000H',
+      'LXI H 0000',
       'MOV A,C',
       'ORA A',
-      `JZ ${formatHex4(pAddr + 23)}H`,
+      `JZ ${formatHex4(pAddr + 23)}`,
       'DAD D',
       'DCR C',
-      `JMP ${formatHex4(pAddr + 13)}H`,
-      `SHLD ${cfg.outHex}H`,
+      `JMP ${formatHex4(pAddr + 13)}`,
+      `SHLD ${cfg.outHex}`,
       'HLT',
     ];
 
@@ -523,12 +523,12 @@ test('Section 8 & 9: STEP execution traces multiplicand DE, multiplier/counter C
   s = stepTrainerInstruction(s); // LDA 2050 -> A=05
   assert.deepEqual(s.executionHistory[0].memReads, [{ addr: 0x2050, value: 0x05 }]);
   s = stepTrainerInstruction(s); // MOV E,A -> E=05
-  s = stepTrainerInstruction(s); // MVI D,00 -> DE=0005
+  s = stepTrainerInstruction(s); // MVI D 00 -> DE=0005
   assert.equal(((s.registers.D << 8) | s.registers.E), 0x0005);
   s = stepTrainerInstruction(s); // LDA 2051 -> A=03
   s = stepTrainerInstruction(s); // MOV C,A -> C=03
   assert.equal(s.registers.C, 0x03);
-  s = stepTrainerInstruction(s); // LXI H,0000 -> HL=0000
+  s = stepTrainerInstruction(s); // LXI H 0000 -> HL=0000
   assert.equal(((s.registers.H << 8) | s.registers.L), 0x0000);
 
   // Iteration 1: 0000 + 0005 = 0005, C=02

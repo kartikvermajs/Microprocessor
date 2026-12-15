@@ -175,17 +175,17 @@ test('Section 4: Accurate 8085 subtraction flags (S, Z, AC, P, CY) for SUB, SBB,
 
 test('Section 5, 6 & 7: Reference subtraction program exact machine code, disasm, power-cycle, and all 10 input pairs', () => {
   const refProg = [
-    ['LXI H,2050H', 0x2003],
+    ['LXI H 2050', 0x2003],
     ['MOV A,M', 0x2004],
     ['INX H', 0x2005],
     ['SUB M', 0x2006],
-    ['JNC 200EH', 0x2009],
-    ['MVI C,01H', 0x200b],
-    ['JMP 2010H', 0x200e],
-    ['MVI C,00H', 0x2010],
-    ['STA 3001H', 0x2013],
+    ['JNC 200E', 0x2009],
+    ['MVI C 01', 0x200b],
+    ['JMP 2010', 0x200e],
+    ['MVI C 00', 0x2010],
+    ['STA 3001', 0x2013],
     ['MOV A,C', 0x2014],
-    ['STA 3000H', 0x2017],
+    ['STA 3000', 0x2017],
     ['HLT', 0x2018],
   ];
 
@@ -204,14 +204,14 @@ test('Section 5, 6 & 7: Reference subtraction program exact machine code, disasm
 
   // Verify exact 24 machine code bytes at 2000..2017
   const expectedMachineCode = [
-    0x21, 0x50, 0x20, // 2000: LXI H,2050
+    0x21, 0x50, 0x20, // 2000: LXI H 2050
     0x7e,             // 2003: MOV A,M
     0x23,             // 2004: INX H
     0x96,             // 2005: SUB M
     0xd2, 0x0e, 0x20, // 2006: JNC 200E
-    0x0e, 0x01,       // 2009: MVI C,01
+    0x0e, 0x01,       // 2009: MVI C 01
     0xc3, 0x10, 0x20, // 200B: JMP 2010
-    0x0e, 0x00,       // 200E: MVI C,00
+    0x0e, 0x00,       // 200E: MVI C 00
     0x32, 0x01, 0x30, // 2010: STA 3001
     0x79,             // 2013: MOV A,C
     0x32, 0x00, 0x30, // 2014: STA 3000
@@ -226,7 +226,7 @@ test('Section 5, 6 & 7: Reference subtraction program exact machine code, disasm
   disState = handleTrainerKey(disState, 'C');
   disState = typeString(disState, '2000');
   disState = handleTrainerKey(disState, 'Enter');
-  assert.equal(getLcdView(disState).line1, '2000:LXI H,2050');
+  assert.equal(getLcdView(disState).line1, '2000:LXI H 2050');
   disState = handleTrainerKey(disState, 'Enter');
   assert.equal(getLcdView(disState).line1, '2003:MOV A,M');
   disState = handleTrainerKey(disState, 'Enter');
@@ -283,7 +283,7 @@ test('Section 5, 6 & 7: Reference subtraction program exact machine code, disasm
 test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 2051H -> 3001H, borrow -> 3000H)', () => {
   // Method 1: SUB using registers (LDA 2051 -> B, LDA 2050 -> A, SUB B)
   const method1 = [
-    'MVI C,00',   // 2000 (2)
+    'MVI C 00',   // 2000 (2)
     'LDA 2051',   // 2002 (3)
     'MOV B,A',    // 2005 (1)
     'LDA 2050',   // 2006 (3)
@@ -304,7 +304,7 @@ test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 20
 
   // Method 3: SUB using different registers (MOV A,D; SUB E)
   const method3 = [
-    'MVI B,00',   // 2000 (2)
+    'MVI B 00',   // 2000 (2)
     'LDA 2050',   // 2002 (3)
     'MOV D,A',    // 2005 (1)
     'LDA 2051',   // 2006 (3)
@@ -327,7 +327,7 @@ test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 20
 
   // Method 4a: SBB with CY explicitly initialized to 0 (ORA A clears CY)
   const method4NoIncomingBorrow = [
-    'MVI C,00',   // 2000 (2)
+    'MVI C 00',   // 2000 (2)
     'LDA 2051',   // 2002 (3)
     'MOV B,A',    // 2005 (1)
     'LDA 2050',   // 2006 (3)
@@ -346,7 +346,7 @@ test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 20
 
   // Method 4b: SBB with genuine incoming borrow (STC -> CY=1: 05 - 03 - 1 = 01, borrow=00; 03 - 03 - 1 = FF, borrow=01)
   const method4WithIncomingBorrow = [
-    'MVI C,00',   // 2000 (2)
+    'MVI C 00',   // 2000 (2)
     'LDA 2051',   // 2002 (3)
     'MOV B,A',    // 2005 (1)
     'LDA 2050',   // 2006 (3)
@@ -368,7 +368,7 @@ test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 20
 
   // Method 5: Two's complement method (CMA, INR A, ADD B; CY=1 -> no borrow (00), CY=0 -> borrow (01))
   const method5TwosComp = [
-    'MVI C,00',   // 2000 (2)
+    'MVI C 00',   // 2000 (2)
     'LDA 2051',   // 2002 (3)
     'CMA',        // 2005 (1)
     'INR A',      // 2006 (1)
@@ -397,7 +397,7 @@ test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 20
 
   // Method 6: CMP-based borrow detection (CMP B sets CY without modifying A, then SUB B computes result)
   const method6Cmp = [
-    'MVI C,00',   // 2000 (2)
+    'MVI C 00',   // 2000 (2)
     'LDA 2051',   // 2002 (3)
     'MOV B,A',    // 2005 (1)
     'LDA 2050',   // 2006 (3)
@@ -418,11 +418,11 @@ test('Section 3 Methods 1–7: All valid 8085 subtraction approaches (2050H - 20
   assert.equal(s.memory[0x3000], 0x01);
 
   // Method 7: Immediate subtraction (SUI and SBI)
-  s = assembleAndRunSub(['MVI A,10', 'SUI 03', 'STA 3001', 'HLT'], null, null);
+  s = assembleAndRunSub(['MVI A 10', 'SUI 03', 'STA 3001', 'HLT'], null, null);
   assert.equal(s.memory[0x3001], 0x0d);
   assert.equal(s.registers.F & 1, 0);
 
-  s = assembleAndRunSub(['MVI A,10', 'STC', 'SBI 03', 'STA 3001', 'HLT'], null, null);
+  s = assembleAndRunSub(['MVI A 10', 'STC', 'SBI 03', 'STA 3001', 'HLT'], null, null);
   assert.equal(s.memory[0x3001], 0x0c);
   assert.equal(s.registers.F & 1, 0);
 });
@@ -433,7 +433,7 @@ test('Step-by-step diagnostics telemetry during SUB M execution', () => {
   s = handleTrainerKey(s, 'A');
   s = typeString(s, '2000');
   s = handleTrainerKey(s, 'Enter');
-  for (const line of ['LXI H,2050', 'MOV A,M', 'INX H', 'SUB M', 'STA 3001', 'HLT']) {
+  for (const line of ['LXI H 2050', 'MOV A,M', 'INX H', 'SUB M', 'STA 3001', 'HLT']) {
     s = typeString(s, line);
     s = handleTrainerKey(s, 'Enter');
   }
@@ -445,7 +445,7 @@ test('Step-by-step diagnostics telemetry during SUB M execution', () => {
   s = typeString(s, '05');
   s = handleTrainerKey(s, 'Enter');
 
-  s = stepTrainerInstruction(s); // LXI H,2050
+  s = stepTrainerInstruction(s); // LXI H 2050
   s = stepTrainerInstruction(s); // MOV A,M -> A=03
   s = stepTrainerInstruction(s); // INX H -> HL=2051
   s = stepTrainerInstruction(s); // SUB M -> 03 - 05 = FE, CY=1

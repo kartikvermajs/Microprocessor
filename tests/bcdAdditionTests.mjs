@@ -90,16 +90,16 @@ function runBcdProgram(lines, bcd1, bcd2, startHex = '2000', in1Hex = '2050', in
 }
 
 const REFERENCE_BCD_PROGRAM = [
-  'LDA 2050H',
+  'LDA 2050',
   'MOV B,A',
-  'LDA 2051H',
+  'LDA 2051',
   'ADD B',
   'DAA',
-  'STA 3000H',
-  'MVI A,00H',
-  'JNC 2012H',
+  'STA 3000',
+  'MVI A 00',
+  'JNC 2012',
   'INR A',
-  'STA 3001H',
+  'STA 3001',
   'HLT',
 ];
 
@@ -118,27 +118,27 @@ const BCD_TEST_VECTORS = [
 
 test('Section 4 & 5: DAA=27H and all required instructions implement exact 8085 nibble/carry adjustment & flags', () => {
   const instrs = [
-    ['LDA 2050H', [0x3a, 0x50, 0x20], 'LDA 2050'],
-    ['STA 3000H', [0x32, 0x00, 0x30], 'STA 3000'],
+    ['LDA 2050', [0x3a, 0x50, 0x20], 'LDA 2050'],
+    ['STA 3000', [0x32, 0x00, 0x30], 'STA 3000'],
     ['MOV B,A', [0x47], 'MOV B,A'],
-    ['MVI A,00H', [0x3e, 0x00], 'MVI A,00'],
-    ['LXI H,2050H', [0x21, 0x50, 0x20], 'LXI H,2050'],
+    ['MVI A 00', [0x3e, 0x00], 'MVI A 00'],
+    ['LXI H 2050', [0x21, 0x50, 0x20], 'LXI H 2050'],
     ['ADD B', [0x80], 'ADD B'],
     ['ADC B', [0x88], 'ADC B'],
-    ['ADI 25H', [0xc6, 0x25], 'ADI 25'],
-    ['ACI 01H', [0xce, 0x01], 'ACI 01'],
+    ['ADI 25', [0xc6, 0x25], 'ADI 25'],
+    ['ACI 01', [0xce, 0x01], 'ACI 01'],
     ['DAA', [0x27], 'DAA'],
     ['INR A', [0x3c], 'INR A'],
     ['DCR B', [0x05], 'DCR B'],
     ['INX H', [0x23], 'INX H'],
     ['DCX H', [0x2b], 'DCX H'],
     ['CMP C', [0xb9], 'CMP C'],
-    ['CPI 0AH', [0xfe, 0x0a], 'CPI 0A'],
-    ['JC 2012H', [0xda, 0x12, 0x20], 'JC 2012'],
-    ['JNC 2012H', [0xd2, 0x12, 0x20], 'JNC 2012'],
-    ['JMP 2012H', [0xc3, 0x12, 0x20], 'JMP 2012'],
-    ['JZ 2012H', [0xca, 0x12, 0x20], 'JZ 2012'],
-    ['JNZ 2012H', [0xc2, 0x12, 0x20], 'JNZ 2012'],
+    ['CPI 0A', [0xfe, 0x0a], 'CPI 0A'],
+    ['JC 2012', [0xda, 0x12, 0x20], 'JC 2012'],
+    ['JNC 2012', [0xd2, 0x12, 0x20], 'JNC 2012'],
+    ['JMP 2012', [0xc3, 0x12, 0x20], 'JMP 2012'],
+    ['JZ 2012', [0xca, 0x12, 0x20], 'JZ 2012'],
+    ['JNZ 2012', [0xc2, 0x12, 0x20], 'JNZ 2012'],
     ['HLT', [0x76], 'HLT'],
   ];
 
@@ -194,7 +194,7 @@ test('Section 3, 7 & 8: Reference BCD program LCD entry, exact machine code, dis
     ['2007', 'ADD B', null, null, [0x80], '2008', 'ADD B'],
     ['2008', 'DAA', null, null, [0x27], '2009', 'DAA'],
     ['2009', 'STA', ' 0-', '3000', [0x32, 0x00, 0x30], '200C', 'STA 3000'],
-    ['200C', 'MVI A,00H', null, null, [0x3e, 0x00], '200E', 'MVI A,00'],
+    ['200C', 'MVI A 00', null, null, [0x3e, 0x00], '200E', 'MVI A 00'],
     ['200E', 'JNC', ' 0-', '2012', [0xd2, 0x12, 0x20], '2011', 'JNC 2012'],
     ['2011', 'INR A', null, null, [0x3c], '2012', 'INR A'],
     ['2012', 'STA', ' 0-', '3001', [0x32, 0x01, 0x30], '2015', 'STA 3001'],
@@ -261,33 +261,33 @@ test('Section 3, 7 & 8: Reference BCD program LCD entry, exact machine code, dis
 });
 
 test('Section 2 Methods 1-5: Memory-indirect, register variants, immediate ADI+DAA, and multi-byte 4-digit BCD', () => {
-  // Method 2: Memory-indirect HL pointer (LXI H, MOV A,M, INX H, ADD M, DAA, STA)
+  // Method 2: Memory-indirect HL pointer (LXI H MOV A,M, INX H, ADD M, DAA, STA)
   const methodIndirect = [
-    'LXI H,2050H', // 2000 (3)
+    'LXI H 2050', // 2000 (3)
     'MOV A,M',     // 2003 (1)
     'INX H',       // 2004 (1)
     'ADD M',       // 2005 (1)
     'DAA',         // 2006 (1)
-    'STA 3000H',   // 2007 (3)
-    'MVI A,00H',   // 200A (2)
+    'STA 3000',   // 2007 (3)
+    'MVI A 00',   // 200A (2)
     'ADC A',       // 200C (1) -> 00 or 01 from CY
-    'STA 3001H',   // 200D (3)
+    'STA 3001',   // 200D (3)
     'HLT',         // 2010 (1)
   ];
 
   // Method 3: Register-based BCD addition using D & E
   const methodRegisters = [
-    'LDA 2050H',
+    'LDA 2050',
     'MOV D,A',
-    'LDA 2051H',
+    'LDA 2051',
     'MOV E,A',
     'MOV A,D',
     'ADD E',
     'DAA',
-    'STA 3000H',
-    'MVI A,00H',
+    'STA 3000',
+    'MVI A 00',
     'ADC A',
-    'STA 3001H',
+    'STA 3001',
     'HLT',
   ];
 
@@ -302,16 +302,16 @@ test('Section 2 Methods 1-5: Memory-indirect, register variants, immediate ADI+D
     }
   }
 
-  // Method 4: Immediate BCD addition using ADI + DAA (MVI A,75 + ADI 68 + DAA -> 43, CY=1)
+  // Method 4: Immediate BCD addition using ADI + DAA (MVI A 75 + ADI 68 + DAA -> 43, CY=1)
   let s = makeBootState();
   s = assembleLines(s, '2000', [
-    'MVI A,75H',
-    'ADI 68H',
+    'MVI A 75',
+    'ADI 68',
     'DAA',
-    'STA 3000H',
-    'MVI A,00H',
+    'STA 3000',
+    'MVI A 00',
     'ADC A',
-    'STA 3001H',
+    'STA 3001',
     'HLT',
   ]);
   s = handleTrainerKey(s, 'G');
@@ -325,21 +325,21 @@ test('Section 2 Methods 1-5: Memory-indirect, register variants, immediate ADI+D
   // Num1 (LE BCD): 2050=78H, 2051=56H  |  Num2 (LE BCD): 2052=22H, 2053=43H
   // Out: 3000=00H, 3001=00H, 3002=01H (and test 1234 + 8765 = 0 9999 -> 99H, 99H, 00H)
   const multiByteBcd = [
-    'LDA 2050H', // low1
+    'LDA 2050', // low1
     'MOV B,A',
-    'LDA 2052H', // low2
+    'LDA 2052', // low2
     'ADD B',
     'DAA',
-    'STA 3000H',
-    'LDA 2051H', // hi1 (LDA, MOV, STA preserve CY)
+    'STA 3000',
+    'LDA 2051', // hi1 (LDA, MOV, STA preserve CY)
     'MOV B,A',
-    'LDA 2053H', // hi2
+    'LDA 2053', // hi2
     'ADC B',
     'DAA',
-    'STA 3001H',
-    'MVI A,00H',
+    'STA 3001',
+    'MVI A 00',
     'ADC A',
-    'STA 3002H',
+    'STA 3002',
     'HLT',
   ];
 
@@ -404,59 +404,59 @@ test('Section 7: Invalid packed BCD inputs (nibbles A-F) are detected and report
 
   // Real 8085 assembly validation program rejects invalid BCD nibble A-F (sets 3002H = EEH instead of adding)
   const validatedBcdProgram = [
-    'LDA 2050H',   // 2000 (3)
-    'ANI 0FH',     // 2003 (2) -> low nibble
-    'CPI 0AH',     // 2005 (2)
-    'JNC 2022H',   // 2007 (3) -> invalid if >= 0A
-    'LDA 2050H',   // 200A (3)
+    'LDA 2050',   // 2000 (3)
+    'ANI 0F',     // 2003 (2) -> low nibble
+    'CPI 0A',     // 2005 (2)
+    'JNC 2022',   // 2007 (3) -> invalid if >= 0A
+    'LDA 2050',   // 200A (3)
     'RRC', 'RRC', 'RRC', 'RRC', // 200D..2010 (4) -> high nibble
-    'ANI 0FH',     // 2011 (2)
-    'CPI 0AH',     // 2013 (2)
-    'JNC 2022H',   // 2015 (3) -> invalid if >= 0A
-    'MVI A,00H',   // 2018 (2) -> status valid = 00
-    'STA 3002H',   // 201A (3)
-    'LDA 2050H',   // 201D (3)
+    'ANI 0F',     // 2011 (2)
+    'CPI 0A',     // 2013 (2)
+    'JNC 2022',   // 2015 (3) -> invalid if >= 0A
+    'MVI A 00',   // 2018 (2) -> status valid = 00
+    'STA 3002',   // 201A (3)
+    'LDA 2050',   // 201D (3)
     'HLT',         // 2020 (1) -> wait let's check next addr: 201D + 3 = 2020 + 1 = 2021!
   ];
   void validatedBcdProgram;
 
   const validatedProgramFixed = [
-    'LDA 2050H',                // 2000 (3)
-    'ANI 0FH',                  // 2003 (2)
-    'CPI 0AH',                  // 2005 (2)
-    'JNC 2021H',                // 2007 (3) -> INVALID handler @ 2021H
-    'LDA 2050H',                // 200A (3)
+    'LDA 2050',                // 2000 (3)
+    'ANI 0F',                  // 2003 (2)
+    'CPI 0A',                  // 2005 (2)
+    'JNC 2021',                // 2007 (3) -> INVALID handler @ 2021H
+    'LDA 2050',                // 200A (3)
     'RRC', 'RRC', 'RRC', 'RRC', // 200D..2010 (4)
-    'ANI 0FH',                  // 2011 (2)
-    'CPI 0AH',                  // 2013 (2)
-    'JNC 2021H',                // 2015 (3)
+    'ANI 0F',                  // 2011 (2)
+    'CPI 0A',                  // 2013 (2)
+    'JNC 2021',                // 2015 (3)
     // Valid path (2018): compute 2050 + 2051 BCD
-    'LDA 2050H',                // 2018 (3) -> wait check offsets carefully!
+    'LDA 2050',                // 2018 (3) -> wait check offsets carefully!
   ];
   void validatedProgramFixed;
 
   // Compute exact offsets cleanly using a small routine helper in the test
   const validPath = [
-    'LDA 2050H', // 2000 (3)
-    'ANI 0FH',   // 2003 (2)
-    'CPI 0AH',   // 2005 (2)
-    'JNC 2027H', // 2007 (3) -> INVALID @ 2027
-    'LDA 2050H', // 200A (3)
+    'LDA 2050', // 2000 (3)
+    'ANI 0F',   // 2003 (2)
+    'CPI 0A',   // 2005 (2)
+    'JNC 2027', // 2007 (3) -> INVALID @ 2027
+    'LDA 2050', // 200A (3)
     'RRC', 'RRC', 'RRC', 'RRC', // 200D..2010 (4)
-    'ANI 0FH',   // 2011 (2)
-    'CPI 0AH',   // 2013 (2)
-    'JNC 2027H', // 2015 (3)
+    'ANI 0F',   // 2011 (2)
+    'CPI 0A',   // 2013 (2)
+    'JNC 2027', // 2015 (3)
     // Valid BCD input 2050H: add 2051H cleanly
-    'LDA 2050H', // 2018 (3)
+    'LDA 2050', // 2018 (3)
     'MOV B,A',   // 201B (1)
-    'LDA 2051H', // 201C (3)
+    'LDA 2051', // 201C (3)
     'ADD B',     // 201F (1)
     'DAA',       // 2020 (1)
-    'STA 3000H', // 2021 (3)
-    'MVI A,00H', // 2024 (2)
+    'STA 3000', // 2021 (3)
+    'MVI A 00', // 2024 (2)
     'HLT',       // 2026 (1) -> INVALID starts at 2027H
-    'MVI A,EEH', // 2027 (2)
-    'STA 3002H', // 2029 (3)
+    'MVI A EE', // 2027 (2)
+    'STA 3002', // 2029 (3)
     'HLT',       // 202C (1)
   ];
 
@@ -484,18 +484,18 @@ test('Section 6: Custom memory locations work across 64KB RAM without hardcoded 
     const outCyHex = formatHex4(outAddr + 1);
     // Offsets from pAddr:
     // +0: LDA in1 (3), +3: MOV B,A (1), +4: LDA in2 (3), +7: ADD B (1), +8: DAA (1),
-    // +9: STA outLo (3), +12: MVI A,00 (2), +14: JNC p+18 (3), +17: INR A (1), +18: STA outCy (3), +21: HLT (1)
+    // +9: STA outLo (3), +12: MVI A 00 (2), +14: JNC p+18 (3), +17: INR A (1), +18: STA outCy (3), +21: HLT (1)
     const lines = [
-      `LDA ${cfg.in1Hex}H`,
+      `LDA ${cfg.in1Hex}`,
       'MOV B,A',
-      `LDA ${cfg.in2Hex}H`,
+      `LDA ${cfg.in2Hex}`,
       'ADD B',
       'DAA',
-      `STA ${cfg.outHex}H`,
-      'MVI A,00H',
-      `JNC ${formatHex4(pAddr + 18)}H`,
+      `STA ${cfg.outHex}`,
+      'MVI A 00',
+      `JNC ${formatHex4(pAddr + 18)}`,
       'INR A',
-      `STA ${outCyHex}H`,
+      `STA ${outCyHex}`,
       'HLT',
     ];
 

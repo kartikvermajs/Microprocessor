@@ -86,18 +86,18 @@ function runLargestWithInputs(lines, inputs, startHex = '2000', inHex = '2500') 
 }
 
 const REFERENCE_LARGEST_PROGRAM = [
-  'LXI H,2500H',
+  'LXI H 2500',
   'MOV A,M',
   'INX H',
-  'MVI B,04H',
+  'MVI B 04',
   'MOV C,M',
   'CMP C',
-  'JNC 200DH',
+  'JNC 200D',
   'MOV A,C',
   'INX H',
   'DCR B',
-  'JNZ 2007H',
-  'STA 3000H',
+  'JNZ 2007',
+  'STA 3000',
   'HLT',
 ];
 
@@ -116,11 +116,11 @@ const LARGEST_TEST_VECTORS = [
 
 test('Section 5: Required instructions encode, disassemble, and CMP/JNC work identically to 8085 hardware', () => {
   const instrs = [
-    ['LXI H,2500H', [0x21, 0x00, 0x25], 'LXI H,2500'],
-    ['MVI B,04H', [0x06, 0x04], 'MVI B,04'],
+    ['LXI H 2500', [0x21, 0x00, 0x25], 'LXI H 2500'],
+    ['MVI B 04', [0x06, 0x04], 'MVI B 04'],
     ['MOV A,M', [0x7e], 'MOV A,M'],
-    ['LDA 2500H', [0x3a, 0x00, 0x25], 'LDA 2500'],
-    ['STA 3000H', [0x32, 0x00, 0x30], 'STA 3000'],
+    ['LDA 2500', [0x3a, 0x00, 0x25], 'LDA 2500'],
+    ['STA 3000', [0x32, 0x00, 0x30], 'STA 3000'],
     ['INX H', [0x23], 'INX H'],
     ['DCX H', [0x2b], 'DCX H'],
     ['INR B', [0x04], 'INR B'],
@@ -131,14 +131,14 @@ test('Section 5: Required instructions encode, disassemble, and CMP/JNC work ide
     ['CMP E', [0xbb], 'CMP E'],
     ['CMP H', [0xbc], 'CMP H'],
     ['CMP L', [0xbd], 'CMP L'],
-    ['CPI 20H', [0xfe, 0x20], 'CPI 20'],
+    ['CPI 20', [0xfe, 0x20], 'CPI 20'],
     ['SUB C', [0x91], 'SUB C'],
     ['SBB C', [0x99], 'SBB C'],
-    ['JMP 200DH', [0xc3, 0x0d, 0x20], 'JMP 200D'],
-    ['JC 200DH', [0xda, 0x0d, 0x20], 'JC 200D'],
-    ['JNC 200DH', [0xd2, 0x0d, 0x20], 'JNC 200D'],
-    ['JZ 200DH', [0xca, 0x0d, 0x20], 'JZ 200D'],
-    ['JNZ 2007H', [0xc2, 0x07, 0x20], 'JNZ 2007'],
+    ['JMP 200D', [0xc3, 0x0d, 0x20], 'JMP 200D'],
+    ['JC 200D', [0xda, 0x0d, 0x20], 'JC 200D'],
+    ['JNC 200D', [0xd2, 0x0d, 0x20], 'JNC 200D'],
+    ['JZ 200D', [0xca, 0x0d, 0x20], 'JZ 200D'],
+    ['JNZ 2007', [0xc2, 0x07, 0x20], 'JNZ 2007'],
     ['HLT', [0x76], 'HLT'],
   ];
 
@@ -175,10 +175,10 @@ test('Section 5: Required instructions encode, disassemble, and CMP/JNC work ide
 
 test('Section 3 & 7: Reference largest-number LCD entry, 0- prefix, exact machine code, and disassembler', () => {
   const steps = [
-    ['2000', 'LXI H', ' 0-', '2500', [0x21, 0x00, 0x25], '2003', 'LXI H,2500'],
+    ['2000', 'LXI H', ' 0-', '2500', [0x21, 0x00, 0x25], '2003', 'LXI H 2500'],
     ['2003', 'MOV A,M', null, null, [0x7e], '2004', 'MOV A,M'],
     ['2004', 'INX H', null, null, [0x23], '2005', 'INX H'],
-    ['2005', 'MVI B,04H', null, null, [0x06, 0x04], '2007', 'MVI B,04'],
+    ['2005', 'MVI B 04', null, null, [0x06, 0x04], '2007', 'MVI B 04'],
     ['2007', 'MOV C,M', null, null, [0x4e], '2008', 'MOV C,M'],
     ['2008', 'CMP C', null, null, [0xb9], '2009', 'CMP C'],
     ['2009', 'JNC', ' 0-', '200D', [0xd2, 0x0d, 0x20], '200C', 'JNC 200D'],
@@ -254,91 +254,91 @@ test('Section 6 & 7: Reference program executes all input combinations accuratel
 test('Section 2 Methods 1-5: All valid largest-number approaches produce identical results', () => {
   // Method 1 & 2 (CMP M directly with JNC/MOV A,M)
   const methodCmpMemory = [
-    'LXI H,2500H', // 2000 (3)
+    'LXI H 2500', // 2000 (3)
     'MOV A,M',     // 2003 (1)
     'INX H',       // 2004 (1)
-    'MVI B,04H',   // 2005 (2)
+    'MVI B 04',   // 2005 (2)
     'CMP M',       // 2007 (1) -> loop @ 2007
-    'JNC 200CH',   // 2008 (3) -> CY=0 => A >= M => keep A
+    'JNC 200C',   // 2008 (3) -> CY=0 => A >= M => keep A
     'MOV A,M',     // 200B (1) -> CY=1 => replace A with larger M
     'INX H',       // 200C (1)
     'DCR B',       // 200D (1)
-    'JNZ 2007H',   // 200E (3)
-    'STA 3000H',   // 2011 (3)
+    'JNZ 2007',   // 200E (3)
+    'STA 3000',   // 2011 (3)
     'HLT',         // 2014 (1)
   ];
 
   // Method 2b (JC replace + JNZ loop using explicit JC)
   const methodJc = [
-    'LXI H,2500H', // 2000 (3)
+    'LXI H 2500', // 2000 (3)
     'MOV A,M',     // 2003 (1)
-    'MVI D,04H',   // 2004 (2)
+    'MVI D 04',   // 2004 (2)
     'INX H',       // 2006 (1) -> loop @ 2006
     'CMP M',       // 2007 (1)
-    'JC 200EH',    // 2008 (3) -> A < M => go update A=M
-    'JMP 200FH',   // 200B (3) -> A >= M => skip update
+    'JC 200E',    // 2008 (3) -> A < M => go update A=M
+    'JMP 200F',   // 200B (3) -> A >= M => skip update
     'MOV A,M',     // 200E (1)
     'DCR D',       // 200F (1)
-    'JNZ 2006H',   // 2010 (3)
-    'STA 3000H',   // 2013 (3)
+    'JNZ 2006',   // 2010 (3)
+    'STA 3000',   // 2013 (3)
     'HLT',         // 2016 (1)
   ];
 
   // Method 3: Register-based comparison using CMP B..L
   const methodRegisters = [
-    'LDA 2500H', 'MOV B,A',
-    'LDA 2501H', 'MOV C,A',
-    'LDA 2502H', 'MOV D,A',
-    'LDA 2503H', 'MOV E,A',
-    'LDA 2504H', 'MOV L,A',
+    'LDA 2500', 'MOV B,A',
+    'LDA 2501', 'MOV C,A',
+    'LDA 2502', 'MOV D,A',
+    'LDA 2503', 'MOV E,A',
+    'LDA 2504', 'MOV L,A',
     'MOV A,B',   // 2014
     'CMP C',     // 2015
-    'JNC 201AH', // 2016
+    'JNC 201A', // 2016
     'MOV A,C',   // 2019
     'CMP D',     // 201A
-    'JNC 201FH', // 201B
+    'JNC 201F', // 201B
     'MOV A,D',   // 201E
     'CMP E',     // 201F
-    'JNC 2024H', // 2020
+    'JNC 2024', // 2020
     'MOV A,E',   // 2023
     'CMP L',     // 2024
-    'JNC 2029H', // 2025
+    'JNC 2029', // 2025
     'MOV A,L',   // 2028
-    'STA 3000H', // 2029
+    'STA 3000', // 2029
     'HLT',       // 202C
   ];
 
   // Method 4: SUB-based comparison preserving current largest in D and candidate in E
   const methodSub = [
-    'LXI H,2500H', // 2000 (3)
+    'LXI H 2500', // 2000 (3)
     'MOV D,M',     // 2003 (1) -> D = current max
-    'MVI B,04H',   // 2004 (2)
+    'MVI B 04',   // 2004 (2)
     'INX H',       // 2006 (1) -> loop @ 2006
     'MOV E,M',     // 2007 (1) -> E = candidate
     'MOV A,D',     // 2008 (1)
     'SUB E',       // 2009 (1) -> CY=1 means D < E (borrow)
-    'JNC 200EH',   // 200A (3)
+    'JNC 200E',   // 200A (3)
     'MOV D,E',     // 200D (1) -> replace D with larger E
     'DCR B',       // 200E (1)
-    'JNZ 2006H',   // 200F (3)
+    'JNZ 2006',   // 200F (3)
     'MOV A,D',     // 2012 (1)
-    'STA 3000H',   // 2013 (3)
+    'STA 3000',   // 2013 (3)
     'HLT',         // 2016 (1)
   ];
 
   // Method 5: Unrolled comparison without loops
   const methodUnrolled = [
-    'LXI H,2500H', // 2000 (3)
+    'LXI H 2500', // 2000 (3)
     'MOV A,M',     // 2003 (1)
     'INX H',       // 2004 (1)
-    'CMP M', 'JNC 200AH', 'MOV A,M', // 2005 (1), 2006 (3), 2009 (1) -> 200A
+    'CMP M', 'JNC 200A', 'MOV A,M', // 2005 (1), 2006 (3), 2009 (1) -> 200A
     'INX H',       // 200A (1)
-    'CMP M', 'JNC 2010H', 'MOV A,M', // 200B (1), 200C (3), 200F (1) -> 2010
+    'CMP M', 'JNC 2010', 'MOV A,M', // 200B (1), 200C (3), 200F (1) -> 2010
     'INX H',       // 2010 (1)
-    'CMP M', 'JNC 2016H', 'MOV A,M', // 2011 (1), 2012 (3), 2015 (1) -> 2016
+    'CMP M', 'JNC 2016', 'MOV A,M', // 2011 (1), 2012 (3), 2015 (1) -> 2016
     'INX H',       // 2016 (1)
-    'CMP M', 'JNC 201CH', 'MOV A,M', // 2017 (1), 2018 (3), 201B (1) -> 201C
-    'STA 3000H',   // 201C (3)
+    'CMP M', 'JNC 201C', 'MOV A,M', // 2017 (1), 2018 (3), 201B (1) -> 201C
+    'STA 3000',   // 201C (3)
     'HLT',         // 201F (1)
   ];
 
@@ -388,18 +388,18 @@ test('Section 4: Custom input/output memory locations and non-five quantities ac
     const pAddr = parseInt(cfg.progHex, 16);
     const remaining = cfg.inputs.length - 1;
     const lines = [
-      `LXI H,${cfg.inHex}H`,
+      `LXI H ${cfg.inHex}`,
       'MOV A,M',
       'INX H',
-      `MVI B,${formatHex2(remaining)}H`,
+      `MVI B ${formatHex2(remaining)}`,
       'MOV C,M',
       'CMP C',
-      `JNC ${formatHex4(pAddr + 13)}H`,
+      `JNC ${formatHex4(pAddr + 13)}`,
       'MOV A,C',
       'INX H',
       'DCR B',
-      `JNZ ${formatHex4(pAddr + 7)}H`,
-      `STA ${cfg.outHex}H`,
+      `JNZ ${formatHex4(pAddr + 7)}`,
+      `STA ${cfg.outHex}`,
       'HLT',
     ];
 
@@ -438,13 +438,13 @@ test('Section 8: STEP execution tracks HL pointer, counter B, candidate C, curre
     s = handleTrainerKey(s, 'Enter');
   }
 
-  s = stepTrainerInstruction(s); // LXI H,2500
+  s = stepTrainerInstruction(s); // LXI H 2500
   assert.equal(((s.registers.H << 8) | s.registers.L), 0x2500);
   s = stepTrainerInstruction(s); // MOV A,M -> A=25 (initial max)
   assert.equal(s.registers.A, 0x25);
   s = stepTrainerInstruction(s); // INX H -> HL=2501
   assert.equal(((s.registers.H << 8) | s.registers.L), 0x2501);
-  s = stepTrainerInstruction(s); // MVI B,04 -> B=04
+  s = stepTrainerInstruction(s); // MVI B 04 -> B=04
   assert.equal(s.registers.B, 0x04);
   s = stepTrainerInstruction(s); // MOV C,M -> C=30
   assert.equal(s.registers.C, 0x30);

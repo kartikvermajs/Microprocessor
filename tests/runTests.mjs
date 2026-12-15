@@ -61,16 +61,16 @@ test('8-bit Addition with and without Carry (handwritten lab program at 2000..20
   s = handleTrainerKey(s, 'Enter');
 
   const addProgram = [
-    ['LXI H,2500', 0x2003],
-    ['MVI C,00H', 0x2005],
+    ['LXI H 2500', 0x2003],
+    ['MVI C 00', 0x2005],
     ['MOV A,M', 0x2006],
     ['INX H', 0x2007],
     ['ADD M', 0x2008],
     ['JNC 200C', 0x200b],
     ['INR C', 0x200c],
-    ['STA 2503H', 0x200f],
+    ['STA 2503', 0x200f],
     ['MOV A,C', 0x2010],
-    ['STA 2504H', 0x2013],
+    ['STA 2504', 0x2013],
     ['HLT', 0x2014],
   ];
 
@@ -82,8 +82,8 @@ test('8-bit Addition with and without Carry (handwritten lab program at 2000..20
 
   // Verify exact machine code bytes at 2000..2013
   const expectedBytes = [
-    0x21, 0x00, 0x25, // 2000: LXI H,2500
-    0x0e, 0x00,       // 2003: MVI C,00
+    0x21, 0x00, 0x25, // 2000: LXI H 2500
+    0x0e, 0x00,       // 2003: MVI C 00
     0x7e,             // 2005: MOV A,M
     0x23,             // 2006: INX H
     0x86,             // 2007: ADD M
@@ -465,16 +465,16 @@ test('Step 9 Full 8085 Engine: Data Transfer, Arithmetic, Logical, Flags, Branch
 
   // Loop sum: 0 + 3 + 3 + 3 + 3 = 12 (0x0C), stored via SHLD, reloaded via LHLD, pushed/popped via stack
   const prog = [
-    'LXI SP,3000', // 2000 (3)
-    'MVI C,04',    // 2003 (2)
-    'MVI A,00',    // 2005 (2)
+    'LXI SP 3000', // 2000 (3)
+    'MVI C 04',    // 2003 (2)
+    'MVI A 00',    // 2005 (2)
     'ADI 03',      // 2007 (2) <- loop target
     'DCR C',       // 2009 (1)
     'JNZ 2007',    // 200A (3)
     'MOV L,A',     // 200D (1) -> L=0C
-    'MVI H,12',    // 200E (2) -> HL=120C
+    'MVI H 12',    // 200E (2) -> HL=120C
     'SHLD 2600',   // 2010 (3) -> [2600]=0C, [2601]=12
-    'LXI H,0000',  // 2013 (3)
+    'LXI H 0000',  // 2013 (3)
     'LHLD 2600',   // 2016 (3) -> HL=120C
     'PUSH H',      // 2019 (1)
     'POP D',       // 201A (1) -> DE=120C
@@ -530,7 +530,7 @@ test('Step 9 Full 8085 Engine: Data Transfer, Arithmetic, Logical, Flags, Branch
   s = handleTrainerKey(s, 'A');
   s = typeString(s, '2100');
   s = handleTrainerKey(s, 'Enter');
-  for (const instr of ['MVI A,0F', 'ADI 01', 'ANI FF', 'SUI 20', 'HLT']) {
+  for (const instr of ['MVI A 0F', 'ADI 01', 'ANI FF', 'SUI 20', 'HLT']) {
     s = typeString(s, instr);
     s = handleTrainerKey(s, 'Enter');
   }
@@ -813,7 +813,7 @@ test('Step 4 Assemble Mode: 2000 -> LDA + SPACE inserts 0- -> 2500 -> auto-incre
   assert.equal(s.currentAddr, 0x2005);
   assert.equal(s.memory[0x2004], 0x78);
 
-  // Also check automatic "0-" insertion on SPACE for LXI H, LDA, STA, LHLD, SHLD and NOT for MOV/MVI/ADI
+  // Also check automatic "0-" insertion on SPACE for LXI H LDA, STA, LHLD, SHLD and NOT for MOV/MVI/ADI
   const checkSpaceInsertion = (typed, expectedLine1, finishAddr, expectedBytes) => {
     let st = makeBootState();
     st = handleTrainerKey(st, '1');
@@ -847,8 +847,8 @@ test('Step 4 Assemble Mode: 2000 -> LDA + SPACE inserts 0- -> 2500 -> auto-incre
   assert.deepEqual(assembleInstruction('LDA 2500').bytes, [0x3a, 0x00, 0x25]);
   assert.deepEqual(assembleInstruction('LDA 0-2500').bytes, [0x3a, 0x00, 0x25]);
   assert.deepEqual(assembleInstruction('STA 0-2501').bytes, [0x32, 0x01, 0x25]);
-  assert.deepEqual(assembleInstruction('LXI H,2500').bytes, [0x21, 0x00, 0x25]);
-  assert.deepEqual(assembleInstruction('LXI H,0-2500').bytes, [0x21, 0x00, 0x25]);
+  assert.deepEqual(assembleInstruction('LXI H 2500').bytes, [0x21, 0x00, 0x25]);
+  assert.deepEqual(assembleInstruction('LXI H 0-2500').bytes, [0x21, 0x00, 0x25]);
   assert.deepEqual(assembleInstruction('MOV B,A').bytes, [0x47]);
   assert.deepEqual(assembleInstruction('MOV B A').bytes, [0x47]);
 });
@@ -941,7 +941,7 @@ test('Step 3 sequence: Power ON -> Press 1 -> Mode Menu -> Disassemble Mode', ()
   assert.equal(getLcdView(s).line1, 'RAM ADR: ');
   s = typeString(s, '2000');
   s = handleTrainerKey(s, 'Enter');
-  for (const instr of ['LXI H,2500', 'MOV A,M', 'HLT']) {
+  for (const instr of ['LXI H 2500', 'MOV A,M', 'HLT']) {
     s = typeString(s, instr);
     s = handleTrainerKey(s, 'Enter');
   }
@@ -951,7 +951,7 @@ test('Step 3 sequence: Power ON -> Press 1 -> Mode Menu -> Disassemble Mode', ()
   s = handleTrainerKey(s, 'C');
   s = handleTrainerKey(s, 'Enter');
   assert.equal(s.mode, 'DISASM_VIEW');
-  assert.equal(getLcdView(s).line1, '2000:LXI H,2500');
+  assert.equal(getLcdView(s).line1, '2000:LXI H 2500');
   assert.equal(getLcdView(s).line2, 'OP:21 00 25');
 
   s = handleTrainerKey(s, 'Enter');

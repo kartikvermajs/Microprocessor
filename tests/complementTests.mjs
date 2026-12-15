@@ -97,26 +97,26 @@ const VALIDATION_VECTORS = [
 
 test('Section 4: Required instructions encode, disassemble, and implement exact 8085 flag semantics', () => {
   const instrCases = [
-    ['LDA 2050H', [0x3a, 0x50, 0x20], 'LDA 2050'],
-    ['STA 2051H', [0x32, 0x51, 0x20], 'STA 2051'],
+    ['LDA 2050', [0x3a, 0x50, 0x20], 'LDA 2050'],
+    ['STA 2051', [0x32, 0x51, 0x20], 'STA 2051'],
     ['MOV B,A', [0x47], 'MOV B,A'],
-    ['MVI A,FFH', [0x3e, 0xff], 'MVI A,FF'],
-    ['LXI H,2050H', [0x21, 0x50, 0x20], 'LXI H,2050'],
+    ['MVI A FF', [0x3e, 0xff], 'MVI A FF'],
+    ['LXI H 2050', [0x21, 0x50, 0x20], 'LXI H 2050'],
     ['CMA', [0x2f], 'CMA'],
     ['INR A', [0x3c], 'INR A'],
     ['DCR B', [0x05], 'DCR B'],
     ['XRA B', [0xa8], 'XRA B'],
-    ['XRI FFH', [0xee, 0xff], 'XRI FF'],
+    ['XRI FF', [0xee, 0xff], 'XRI FF'],
     ['ORA B', [0xb0], 'ORA B'],
-    ['ORI 0FH', [0xf6, 0x0f], 'ORI 0F'],
+    ['ORI 0F', [0xf6, 0x0f], 'ORI 0F'],
     ['ANA B', [0xa0], 'ANA B'],
-    ['ANI F0H', [0xe6, 0xf0], 'ANI F0'],
+    ['ANI F0', [0xe6, 0xf0], 'ANI F0'],
     ['ADD B', [0x80], 'ADD B'],
     ['ADC B', [0x88], 'ADC B'],
     ['SUB M', [0x96], 'SUB M'],
     ['SBB B', [0x98], 'SBB B'],
-    ['SUI 01H', [0xd6, 0x01], 'SUI 01'],
-    ['SBI 01H', [0xde, 0x01], 'SBI 01'],
+    ['SUI 01', [0xd6, 0x01], 'SUI 01'],
+    ['SBI 01', [0xde, 0x01], 'SBI 01'],
     ['HLT', [0x76], 'HLT'],
   ];
 
@@ -168,7 +168,7 @@ test('Section 4: Required instructions encode, disassemble, and implement exact 
   assert.deepEqual(fl, { S: 1, Z: 0, AC: 1, P: 0, CY: 0 });
 
   // Flag rule 3: XOR (XRI / XRA) updates S, Z, P and clears CY and AC
-  mem.set([0xee, 0xff], 0x2000); // XRI FFH
+  mem.set([0xee, 0xff], 0x2000); // XRI FF
   r = createInitialRegisters(0x2000);
   r.A = 0xff;
   r.F = 0xd7; // S=1, Z=1, AC=1, P=1, CY=1
@@ -255,23 +255,23 @@ test('Section 5: Reference Programs A, B, C, D exact LCD entry with 0- prefix, m
 
   // Program B: 2's Complement Using CMA and INR A
   s = makeBootState();
-  s = assembleLines(s, '2000', ['LDA 2050H', 'CMA', 'INR A', 'STA 2051H', 'HLT']);
+  s = assembleLines(s, '2000', ['LDA 2050', 'CMA', 'INR A', 'STA 2051', 'HLT']);
   assert.deepEqual(
     Array.from(s.memory.slice(0x2000, 0x2009)),
     [0x3a, 0x50, 0x20, 0x2f, 0x3c, 0x32, 0x51, 0x20, 0x76]
   );
 
-  // Program C: 1's Complement Using XRI FFH
+  // Program C: 1's Complement Using XRI FF
   s = makeBootState();
-  s = assembleLines(s, '2000', ['LDA 2050H', 'XRI FFH', 'STA 2051H', 'HLT']);
+  s = assembleLines(s, '2000', ['LDA 2050', 'XRI FF', 'STA 2051', 'HLT']);
   assert.deepEqual(
     Array.from(s.memory.slice(0x2000, 0x2009)),
     [0x3a, 0x50, 0x20, 0xee, 0xff, 0x32, 0x51, 0x20, 0x76]
   );
 
-  // Program D: 2's Complement Using CMA + ADI 01H
+  // Program D: 2's Complement Using CMA + ADI 01
   s = makeBootState();
-  s = assembleLines(s, '2000', ['LDA 2050H', 'CMA', 'ADI 01H', 'STA 2051H', 'HLT']);
+  s = assembleLines(s, '2000', ['LDA 2050', 'CMA', 'ADI 01', 'STA 2051', 'HLT']);
   assert.deepEqual(
     Array.from(s.memory.slice(0x2000, 0x200a)),
     [0x3a, 0x50, 0x20, 0x2f, 0xc6, 0x01, 0x32, 0x51, 0x20, 0x76]
@@ -280,10 +280,10 @@ test('Section 5: Reference Programs A, B, C, D exact LCD entry with 0- prefix, m
 
 test("Section 2 & 7: All 4 1's complement methods execute accurately for all 8 validation inputs", () => {
   const onesMethods = [
-    ['Method 1 (CMA)', ['LDA 2050H', 'CMA', 'STA 2051H', 'HLT']],
-    ['Method 2 (XRI FFH)', ['LDA 2050H', 'XRI FFH', 'STA 2051H', 'HLT']],
-    ['Method 3 (Register MOV + XRA)', ['LDA 2050H', 'MOV B,A', 'MVI A,FFH', 'XRA B', 'STA 2051H', 'HLT']],
-    ['Method 4 (Subtraction FFH - N)', ['LXI H,2050H', 'MVI A,FFH', 'SUB M', 'STA 2051H', 'HLT']],
+    ['Method 1 (CMA)', ['LDA 2050', 'CMA', 'STA 2051', 'HLT']],
+    ['Method 2 (XRI FF)', ['LDA 2050', 'XRI FF', 'STA 2051', 'HLT']],
+    ['Method 3 (Register MOV + XRA)', ['LDA 2050', 'MOV B,A', 'MVI A FF', 'XRA B', 'STA 2051', 'HLT']],
+    ['Method 4 (Subtraction FFH - N)', ['LXI H 2050', 'MVI A FF', 'SUB M', 'STA 2051', 'HLT']],
   ];
 
   for (const [label, lines] of onesMethods) {
@@ -305,10 +305,10 @@ test("Section 2 & 7: All 4 1's complement methods execute accurately for all 8 v
 
 test("Section 3 & 7: All 4 2's complement methods execute accurately for all 8 validation inputs", () => {
   const twosMethods = [
-    ['Method 1 (CMA + INR A)', ['LDA 2050H', 'CMA', 'INR A', 'STA 2051H', 'HLT']],
-    ['Method 2 (CMA + ADI 01H)', ['LDA 2050H', 'CMA', 'ADI 01H', 'STA 2051H', 'HLT']],
-    ['Method 3 (Subtraction 00H - N)', ['LXI H,2050H', 'MVI A,00H', 'SUB M', 'STA 2051H', 'HLT']],
-    ['Method 4 (XRI FFH + INR A)', ['LDA 2050H', 'XRI FFH', 'INR A', 'STA 2051H', 'HLT']],
+    ['Method 1 (CMA + INR A)', ['LDA 2050', 'CMA', 'INR A', 'STA 2051', 'HLT']],
+    ['Method 2 (CMA + ADI 01)', ['LDA 2050', 'CMA', 'ADI 01', 'STA 2051', 'HLT']],
+    ['Method 3 (Subtraction 00H - N)', ['LXI H 2050', 'MVI A 00', 'SUB M', 'STA 2051', 'HLT']],
+    ['Method 4 (XRI FF + INR A)', ['LDA 2050', 'XRI FF', 'INR A', 'STA 2051', 'HLT']],
   ];
 
   for (const [label, lines] of twosMethods) {
@@ -324,7 +324,7 @@ test("Section 3 & 7: All 4 2's complement methods execute accurately for all 8 v
 });
 
 test("Section 1 & 9: Combined 1's & 2's complement program and STEP execution diagnostics", () => {
-  const combinedProgram = ['LDA 2050H', 'CMA', 'STA 2051H', 'INR A', 'STA 2052H', 'HLT'];
+  const combinedProgram = ['LDA 2050', 'CMA', 'STA 2051', 'INR A', 'STA 2052', 'HLT'];
 
   for (const vec of VALIDATION_VECTORS) {
     const s = runProgramWithInput(combinedProgram, vec.input);
@@ -366,8 +366,8 @@ test('Section 6: Custom memory locations work across 64KB space without hardcode
   for (const cfg of customCases) {
     const lines =
       cfg.mode === 'ones'
-        ? [`LDA ${cfg.inHex}H`, 'CMA', `STA ${cfg.outHex}H`, 'HLT']
-        : [`LDA ${cfg.inHex}H`, 'CMA', 'INR A', `STA ${cfg.outHex}H`, 'HLT'];
+        ? [`LDA ${cfg.inHex}`, 'CMA', `STA ${cfg.outHex}`, 'HLT']
+        : [`LDA ${cfg.inHex}`, 'CMA', 'INR A', `STA ${cfg.outHex}`, 'HLT'];
 
     const s = runProgramWithInput(lines, cfg.input, cfg.prog, cfg.inHex);
     const outAddr = parseInt(cfg.outHex, 16);

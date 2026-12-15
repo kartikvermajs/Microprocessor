@@ -92,16 +92,16 @@ function expectedOnesCount(n) {
 }
 
 const REFERENCE_RRC_PROGRAM = [
-  'LDA 2050H',
-  'MVI B,08H',
-  'MVI C,00H',
+  'LDA 2050',
+  'MVI B 08',
+  'MVI C 00',
   'RRC',
-  'JNC 200CH',
+  'JNC 200C',
   'INR C',
   'DCR B',
-  'JNZ 2007H',
+  'JNZ 2007',
   'MOV A,C',
-  'STA 3000H',
+  'STA 3000',
   'HLT',
 ];
 
@@ -121,25 +121,25 @@ const TABLE_VECTORS = [
 
 test('Section 4: Required instructions encode, disassemble, and RRC rotates bit0 into CY & bit7 preserving other flags', () => {
   const instrs = [
-    ['LDA 2050H', [0x3a, 0x50, 0x20], 'LDA 2050'],
-    ['STA 3000H', [0x32, 0x00, 0x30], 'STA 3000'],
-    ['MVI B,08H', [0x06, 0x08], 'MVI B,08'],
+    ['LDA 2050', [0x3a, 0x50, 0x20], 'LDA 2050'],
+    ['STA 3000', [0x32, 0x00, 0x30], 'STA 3000'],
+    ['MVI B 08', [0x06, 0x08], 'MVI B 08'],
     ['MOV A,C', [0x79], 'MOV A,C'],
     ['RRC', [0x0f], 'RRC'],
     ['RAR', [0x1f], 'RAR'],
     ['RAL', [0x17], 'RAL'],
     ['RLC', [0x07], 'RLC'],
-    ['ANI 01H', [0xe6, 0x01], 'ANI 01'],
+    ['ANI 01', [0xe6, 0x01], 'ANI 01'],
     ['ORA A', [0xb7], 'ORA A'],
     ['XRA C', [0xa9], 'XRA C'],
     ['INR C', [0x0c], 'INR C'],
     ['DCR B', [0x05], 'DCR B'],
     ['CMP B', [0xb8], 'CMP B'],
-    ['JMP 2007H', [0xc3, 0x07, 0x20], 'JMP 2007'],
-    ['JC 200CH', [0xda, 0x0c, 0x20], 'JC 200C'],
-    ['JNC 200CH', [0xd2, 0x0c, 0x20], 'JNC 200C'],
-    ['JZ 200CH', [0xca, 0x0c, 0x20], 'JZ 200C'],
-    ['JNZ 2007H', [0xc2, 0x07, 0x20], 'JNZ 2007'],
+    ['JMP 2007', [0xc3, 0x07, 0x20], 'JMP 2007'],
+    ['JC 200C', [0xda, 0x0c, 0x20], 'JC 200C'],
+    ['JNC 200C', [0xd2, 0x0c, 0x20], 'JNC 200C'],
+    ['JZ 200C', [0xca, 0x0c, 0x20], 'JZ 200C'],
+    ['JNZ 2007', [0xc2, 0x07, 0x20], 'JNZ 2007'],
     ['HLT', [0x76], 'HLT'],
   ];
 
@@ -177,8 +177,8 @@ test('Section 4: Required instructions encode, disassemble, and RRC rotates bit0
 test('Section 3 & 6 & 7: Reference RRC program LCD entry, exact machine code, disasm, and all table inputs', () => {
   const steps = [
     ['2000', 'LDA', ' 0-', '2050', [0x3a, 0x50, 0x20], '2003', 'LDA 2050'],
-    ['2003', 'MVI B,08H', null, null, [0x06, 0x08], '2005', 'MVI B,08'],
-    ['2005', 'MVI C,00H', null, null, [0x0e, 0x00], '2007', 'MVI C,00'],
+    ['2003', 'MVI B 08', null, null, [0x06, 0x08], '2005', 'MVI B 08'],
+    ['2005', 'MVI C 00', null, null, [0x0e, 0x00], '2007', 'MVI C 00'],
     ['2007', 'RRC', null, null, [0x0f], '2008', 'RRC'],
     ['2008', 'JNC', ' 0-', '200C', [0xd2, 0x0c, 0x20], '200B', 'JNC 200C'],
     ['200B', 'INR C', null, null, [0x0c], '200C', 'INR C'],
@@ -259,88 +259,88 @@ test('Section 9: Exhaustive validation of ALL 256 8-bit inputs (00H-FFH) via rea
   }
 });
 
-test('Section 2 Methods 1-5: RAR+CY=0, ANI 01H masking, RLC register loop, and unrolled bit counting', () => {
+test('Section 2 Methods 1-5: RAR+CY=0, ANI 01 masking, RLC register loop, and unrolled bit counting', () => {
   // Method 2: Using RAR with clean CY initialization (ORA A clears CY before each RAR)
   const methodRar = [
-    'LDA 2050H', // 2000 (3)
-    'MVI B,08H', // 2003 (2)
-    'MVI C,00H', // 2005 (2)
+    'LDA 2050', // 2000 (3)
+    'MVI B 08', // 2003 (2)
+    'MVI C 00', // 2005 (2)
     'ORA A',     // 2007 (1) -> CY=0 before RAR
     'RAR',       // 2008 (1)
-    'JNC 200DH', // 2009 (3)
+    'JNC 200D', // 2009 (3)
     'INR C',     // 200C (1)
     'DCR B',     // 200D (1)
-    'JNZ 2007H', // 200E (3)
+    'JNZ 2007', // 200E (3)
     'MOV A,C',   // 2011 (1)
-    'STA 3000H', // 2012 (3)
+    'STA 3000', // 2012 (3)
     'HLT',       // 2015 (1)
   ];
 
-  // Method 3: Using masking (ANI 01H + ADD C) while preserving shifting copy in D
+  // Method 3: Using masking (ANI 01 + ADD C) while preserving shifting copy in D
   const methodMasking = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV D,A',   // 2003 (1)
-    'MVI B,08H', // 2004 (2)
-    'MVI C,00H', // 2006 (2)
+    'MVI B 08', // 2004 (2)
+    'MVI C 00', // 2006 (2)
     'MOV A,D',   // 2008 (1) -> loop @ 2008
-    'ANI 01H',   // 2009 (2) -> isolate LSB
+    'ANI 01',   // 2009 (2) -> isolate LSB
     'ADD C',     // 200B (1) -> add bit to C
     'MOV C,A',   // 200C (1)
     'MOV A,D',   // 200D (1)
     'RRC',       // 200E (1) -> shift right for next bit
     'MOV D,A',   // 200F (1)
     'DCR B',     // 2010 (1)
-    'JNZ 2008H', // 2011 (3)
+    'JNZ 2008', // 2011 (3)
     'MOV A,C',   // 2014 (1)
-    'STA 3000H', // 2015 (3)
+    'STA 3000', // 2015 (3)
     'HLT',       // 2018 (1)
   ];
 
   // Method 4: Register-based MSB rotation (RLC) keeping original number safe in E
   const methodRlcKeepOrig = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV E,A',   // 2003 (1) -> preserve original number in E
-    'MVI B,08H', // 2004 (2)
-    'MVI C,00H', // 2006 (2)
+    'MVI B 08', // 2004 (2)
+    'MVI C 00', // 2006 (2)
     'RLC',       // 2008 (1) -> loop @ 2008
-    'JNC 200DH', // 2009 (3)
+    'JNC 200D', // 2009 (3)
     'INR C',     // 200C (1)
     'DCR B',     // 200D (1)
-    'JNZ 2008H', // 200E (3)
+    'JNZ 2008', // 200E (3)
     'MOV A,C',   // 2011 (1)
-    'STA 3000H', // 2012 (3)
+    'STA 3000', // 2012 (3)
     'HLT',       // 2015 (1)
   ];
 
   // Method 5: Unrolled bit counting (8 independent RRC + JNC + INR C blocks, zero loop)
-  // After MVI C,00 (2005), bit 0 check starts at 2007:
+  // After MVI C 00 (2005), bit 0 check starts at 2007:
   // Each block is 5 bytes: RRC(1), JNC next(3), INR C(1)
   const methodUnrolled = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV D,A',   // 2003 (1)
-    'MVI C,00H', // 2004 (2) -> first block @ 2006
+    'MVI C 00', // 2004 (2) -> first block @ 2006
     'MOV A,D',   // 2006 (1) -> first RRC @ 2007 (keep A=D, 2007+5=200C...)
   ];
   void methodUnrolled;
   const unrolled = [
-    'LDA 2050H', // 2000 (3)
-    'MVI C,00H', // 2003 (2) -> block 0 @ 2005
-    'RRC', 'JNC 200AH', 'INR C', // 2005..2009 -> next 200A
-    'RRC', 'JNC 200FH', 'INR C', // 200A..200E -> next 200F
-    'RRC', 'JNC 2014H', 'INR C', // 200F..2013 -> next 2014
-    'RRC', 'JNC 2019H', 'INR C', // 2014..2018 -> next 2019
-    'RRC', 'JNC 201EH', 'INR C', // 2019..201D -> next 201E
-    'RRC', 'JNC 2023H', 'INR C', // 201E..2022 -> next 2023
-    'RRC', 'JNC 2028H', 'INR C', // 2023..2027 -> next 2028
-    'RRC', 'JNC 202DH', 'INR C', // 2028..202C -> next 202D
+    'LDA 2050', // 2000 (3)
+    'MVI C 00', // 2003 (2) -> block 0 @ 2005
+    'RRC', 'JNC 200A', 'INR C', // 2005..2009 -> next 200A
+    'RRC', 'JNC 200F', 'INR C', // 200A..200E -> next 200F
+    'RRC', 'JNC 2014', 'INR C', // 200F..2013 -> next 2014
+    'RRC', 'JNC 2019', 'INR C', // 2014..2018 -> next 2019
+    'RRC', 'JNC 201E', 'INR C', // 2019..201D -> next 201E
+    'RRC', 'JNC 2023', 'INR C', // 201E..2022 -> next 2023
+    'RRC', 'JNC 2028', 'INR C', // 2023..2027 -> next 2028
+    'RRC', 'JNC 202D', 'INR C', // 2028..202C -> next 202D
     'MOV A,C',
-    'STA 3000H',
+    'STA 3000',
     'HLT',
   ];
 
   for (const [label, lines] of [
     ['Method 2 (ORA A + RAR)', methodRar],
-    ['Method 3 (ANI 01H masking)', methodMasking],
+    ['Method 3 (ANI 01 masking)', methodMasking],
     ['Method 4 (RLC keeping original in E)', methodRlcKeepOrig],
     ['Method 5 (Unrolled 8 bits)', unrolled],
   ]) {
@@ -361,19 +361,19 @@ test('Section 5 & 8: Custom memory locations and STEP mode traces all 8 RRC iter
   for (const cfg of customCases) {
     const pAddr = parseInt(cfg.progHex, 16);
     const outAddr = parseInt(cfg.outHex, 16);
-    // +0: LDA in(3), +3: MVI B,08(2), +5: MVI C,00(2), +7: RRC(1), +8: JNC p+12(3),
+    // +0: LDA in(3), +3: MVI B 08(2), +5: MVI C 00(2), +7: RRC(1), +8: JNC p+12(3),
     // +11: INR C(1), +12: DCR B(1), +13: JNZ p+7(3), +16: MOV A,C(1), +17: STA out(3), +20: HLT(1)
     const lines = [
-      `LDA ${cfg.inHex}H`,
-      'MVI B,08H',
-      'MVI C,00H',
+      `LDA ${cfg.inHex}`,
+      'MVI B 08',
+      'MVI C 00',
       'RRC',
-      `JNC ${formatHex4(pAddr + 12)}H`,
+      `JNC ${formatHex4(pAddr + 12)}`,
       'INR C',
       'DCR B',
-      `JNZ ${formatHex4(pAddr + 7)}H`,
+      `JNZ ${formatHex4(pAddr + 7)}`,
       'MOV A,C',
-      `STA ${cfg.outHex}H`,
+      `STA ${cfg.outHex}`,
       'HLT',
     ];
     const s = runCountOnes(lines, cfg.val, cfg.progHex, cfg.inHex);
@@ -409,3 +409,4 @@ test('Section 5 & 8: Custom memory locations and STEP mode traces all 8 RRC iter
 test.after(async () => {
   await vite.close();
 });
+

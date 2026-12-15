@@ -90,18 +90,18 @@ function runPow2Program(lines, num, exp, startHex = '2000', numHex = '2050', exp
 }
 
 const REFERENCE_POW2_PROGRAM = [
-  'LDA 2050H',
+  'LDA 2050',
   'MOV L,A',
-  'MVI H,00H',
-  'LDA 2051H',
+  'MVI H 00',
+  'LDA 2051',
   'MOV C,A',
   'MOV A,C',
   'ORA A',
-  'JZ 2014H',
+  'JZ 2014',
   'DAD H',
   'DCR C',
-  'JMP 200AH',
-  'SHLD 3000H',
+  'JMP 200A',
+  'SHLD 3000',
   'HLT',
 ];
 
@@ -119,10 +119,10 @@ const POW2_VECTORS = [
 
 test('Section 7: Required instructions and DAD H 16-bit doubling + carry behavior work accurately', () => {
   const instrs = [
-    ['LDA 2050H', [0x3a, 0x50, 0x20], 'LDA 2050'],
-    ['STA 3000H', [0x32, 0x00, 0x30], 'STA 3000'],
-    ['LXI H,0001H', [0x21, 0x01, 0x00], 'LXI H,0001'],
-    ['MVI H,00H', [0x26, 0x00], 'MVI H,00'],
+    ['LDA 2050', [0x3a, 0x50, 0x20], 'LDA 2050'],
+    ['STA 3000', [0x32, 0x00, 0x30], 'STA 3000'],
+    ['LXI H 0001', [0x21, 0x01, 0x00], 'LXI H 0001'],
+    ['MVI H 00', [0x26, 0x00], 'MVI H 00'],
     ['MOV L,A', [0x6f], 'MOV L,A'],
     ['ADD A', [0x87], 'ADD A'],
     ['ADC A', [0x8f], 'ADC A'],
@@ -136,12 +136,12 @@ test('Section 7: Required instructions and DAD H 16-bit doubling + carry behavio
     ['RLC', [0x07], 'RLC'],
     ['RAR', [0x1f], 'RAR'],
     ['RRC', [0x0f], 'RRC'],
-    ['JMP 200AH', [0xc3, 0x0a, 0x20], 'JMP 200A'],
-    ['JZ 2014H', [0xca, 0x14, 0x20], 'JZ 2014'],
-    ['JNZ 200AH', [0xc2, 0x0a, 0x20], 'JNZ 200A'],
-    ['JC 2014H', [0xda, 0x14, 0x20], 'JC 2014'],
-    ['JNC 2014H', [0xd2, 0x14, 0x20], 'JNC 2014'],
-    ['SHLD 3000H', [0x22, 0x00, 0x30], 'SHLD 3000'],
+    ['JMP 200A', [0xc3, 0x0a, 0x20], 'JMP 200A'],
+    ['JZ 2014', [0xca, 0x14, 0x20], 'JZ 2014'],
+    ['JNZ 200A', [0xc2, 0x0a, 0x20], 'JNZ 200A'],
+    ['JC 2014', [0xda, 0x14, 0x20], 'JC 2014'],
+    ['JNC 2014', [0xd2, 0x14, 0x20], 'JNC 2014'],
+    ['SHLD 3000', [0x22, 0x00, 0x30], 'SHLD 3000'],
     ['HLT', [0x76], 'HLT'],
   ];
 
@@ -176,7 +176,7 @@ test('Section 3, 5 & 6: Reference DAD H program LCD entry, 0- prefix, exact mach
   const steps = [
     ['2000', 'LDA', ' 0-', '2050', [0x3a, 0x50, 0x20], '2003', 'LDA 2050'],
     ['2003', 'MOV L,A', null, null, [0x6f], '2004', 'MOV L,A'],
-    ['2004', 'MVI H,00H', null, null, [0x26, 0x00], '2006', 'MVI H,00'],
+    ['2004', 'MVI H 00', null, null, [0x26, 0x00], '2006', 'MVI H 00'],
     ['2006', 'LDA', ' 0-', '2051', [0x3a, 0x51, 0x20], '2009', 'LDA 2051'],
     ['2009', 'MOV C,A', null, null, [0x4f], '200A', 'MOV C,A'],
     ['200A', 'MOV A,C', null, null, [0x79], '200B', 'MOV A,C'],
@@ -255,14 +255,14 @@ test('Section 3, 5 & 6: Reference DAD H program LCD entry, 0- prefix, exact mach
 test('Section 2 Methods 1-4: ADD+ADC doubling, RAL carry-safe shifting, and 2^n repeated addition', () => {
   // Method 2: ADD + ADC repeated doubling (E = low, D = high)
   const methodAddAdc = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV E,A',   // 2003 (1)
-    'MVI D,00H', // 2004 (2)
-    'LDA 2051H', // 2006 (3)
+    'MVI D 00', // 2004 (2)
+    'LDA 2051', // 2006 (3)
     'MOV C,A',   // 2009 (1)
     'MOV A,C',   // 200A (1) -> loop @ 200A
     'ORA A',     // 200B (1)
-    'JZ 2019H',  // 200C (3)
+    'JZ 2019',  // 200C (3)
     'MOV A,E',   // 200F (1)
     'ADD A',     // 2010 (1) -> double low, bit7 -> CY
     'MOV E,A',   // 2011 (1)
@@ -270,24 +270,24 @@ test('Section 2 Methods 1-4: ADD+ADC doubling, RAL carry-safe shifting, and 2^n 
     'ADC A',     // 2013 (1) -> double high + CY
     'MOV D,A',   // 2014 (1)
     'DCR C',     // 2015 (1)
-    'JMP 200AH', // 2016 (3)
+    'JMP 200A', // 2016 (3)
     'MOV A,E',   // 2019 (1)
-    'STA 3000H', // 201A (3)
+    'STA 3000', // 201A (3)
     'MOV A,D',   // 201D (1)
-    'STA 3001H', // 201E (3)
+    'STA 3001', // 201E (3)
     'HLT',       // 2021 (1)
   ];
 
   // Method 3: Shift-based multiplication using explicit ORA A (CY=0) + RAL on E and RAL on D
   const methodShiftRal = [
-    'LDA 2050H', // 2000 (3)
+    'LDA 2050', // 2000 (3)
     'MOV E,A',   // 2003 (1)
-    'MVI D,00H', // 2004 (2)
-    'LDA 2051H', // 2006 (3)
+    'MVI D 00', // 2004 (2)
+    'LDA 2051', // 2006 (3)
     'MOV C,A',   // 2009 (1)
     'MOV A,C',   // 200A (1) -> loop @ 200A
     'ORA A',     // 200B (1) -> checks C==0 AND clears CY=0 before RAL!
-    'JZ 2019H',  // 200C (3)
+    'JZ 2019',  // 200C (3)
     'MOV A,E',   // 200F (1)
     'RAL',       // 2010 (1) -> shifts 0 into LSB (since CY=0), old bit7 -> CY
     'MOV E,A',   // 2011 (1)
@@ -295,43 +295,43 @@ test('Section 2 Methods 1-4: ADD+ADC doubling, RAL carry-safe shifting, and 2^n 
     'RAL',       // 2013 (1) -> shifts old low bit7 into high bit0!
     'MOV D,A',   // 2014 (1)
     'DCR C',     // 2015 (1)
-    'JMP 200AH', // 2016 (3)
+    'JMP 200A', // 2016 (3)
     'MOV A,E',   // 2019 (1)
-    'STA 3000H', // 201A (3)
+    'STA 3000', // 201A (3)
     'MOV A,D',   // 201D (1)
-    'STA 3001H', // 201E (3)
+    'STA 3001', // 201E (3)
     'HLT',       // 2021 (1)
   ];
 
   // Method 4: Repeated addition: build K = 2^n in BC (via DAD H), then add DE to HL K times!
   const methodRepeatedAddition = [
     // Phase 1: compute K = 2^n in HL
-    'LXI H,0001H', // 2000 (3) -> K = 1
-    'LDA 2051H',   // 2003 (3) -> n
+    'LXI H 0001', // 2000 (3) -> K = 1
+    'LDA 2051',   // 2003 (3) -> n
     'MOV C,A',     // 2006 (1)
     'MOV A,C',     // 2007 (1) -> pow loop @ 2007
     'ORA A',       // 2008 (1)
-    'JZ 2011H',    // 2009 (3)
+    'JZ 2011',    // 2009 (3)
     'DAD H',       // 200C (1)
     'DCR C',       // 200D (1)
-    'JMP 2007H',   // 200E (3)
+    'JMP 2007',   // 200E (3)
     // Phase 2: BC = K, DE = 00 || Number, HL = 0000
     'MOV B,H',     // 2011 (1)
     'MOV C,L',     // 2012 (1)
-    'LDA 2050H',   // 2013 (3)
+    'LDA 2050',   // 2013 (3)
     'MOV E,A',     // 2016 (1)
-    'MVI D,00H',   // 2017 (2)
-    'LXI H,0000H', // 2019 (3)
+    'MVI D 00',   // 2017 (2)
+    'LXI H 0000', // 2019 (3)
     'MOV A,B',     // 201C (1) -> add loop @ 201C
     'ORA C',       // 201D (1)
-    'JZ 2025H',    // 201E (3)
+    'JZ 2025',    // 201E (3)
     'DAD D',       // 2021 (1)
     'DCX B',       // 2022 (1)
-    'JMP 201CH',   // 2023 (3)
-    'SHLD 3000H',  // 2026 (3) -> wait check JZ target: 2023 + 3 = 2026 -> fix below!
+    'JMP 201C',   // 2023 (3)
+    'SHLD 3000',  // 2026 (3) -> wait check JZ target: 2023 + 3 = 2026 -> fix below!
   ];
-  methodRepeatedAddition[17] = 'JZ 2026H';
-  methodRepeatedAddition[21] = 'SHLD 3000H';
+  methodRepeatedAddition[17] = 'JZ 2026';
+  methodRepeatedAddition[21] = 'SHLD 3000';
   methodRepeatedAddition.push('HLT');
 
   const methods = [
@@ -386,45 +386,45 @@ test('Section 1: Unsupported exponent error handling (n > 8) via Practice Setup 
 
   // Real 8085 assembly guard rejecting n >= 09H (sets 3002H = EEH instead of silently truncating)
   const guardedProgram = [
-    'LDA 2051H',   // 2000 (3)
-    'CPI 09H',     // 2003 (2) -> CY=1 iff n <= 8
-    'JNC 201FH',   // 2005 (3) -> n > 8 error handler
+    'LDA 2051',   // 2000 (3)
+    'CPI 09',     // 2003 (2) -> CY=1 iff n <= 8
+    'JNC 201F',   // 2005 (3) -> n > 8 error handler
     'MOV C,A',     // 2008 (1)
-    'LDA 2050H',   // 2009 (3)
+    'LDA 2050',   // 2009 (3)
     'MOV L,A',     // 200C (1)
-    'MVI H,00H',   // 200D (2)
+    'MVI H 00',   // 200D (2)
     'MOV A,C',     // 200F (1) -> loop @ 200F
     'ORA A',       // 2010 (1)
-    'JZ 2019H',    // 2011 (3)
+    'JZ 2019',    // 2011 (3)
     'DAD H',       // 2014 (1)
     'DCR C',       // 2015 (1)
-    'JMP 200FH',   // 2016 (3)
-    'SHLD 3000H',  // 2019 (3)
-    'MVI A,00H',   // 201C (2) -> valid status = 00
-    'STA 3002H',   // 201E (3) -> wait: 201C + 2 = 201E + 3 = 2021 + 1 = 2022 -> adjust JNC!
+    'JMP 200F',   // 2016 (3)
+    'SHLD 3000',  // 2019 (3)
+    'MVI A 00',   // 201C (2) -> valid status = 00
+    'STA 3002',   // 201E (3) -> wait: 201C + 2 = 201E + 3 = 2021 + 1 = 2022 -> adjust JNC!
   ];
   void guardedProgram;
 
   const guardedFixed = [
-    'LDA 2051H',   // 2000 (3)
-    'CPI 09H',     // 2003 (2)
-    'JNC 2022H',   // 2005 (3) -> error handler @ 2022H
+    'LDA 2051',   // 2000 (3)
+    'CPI 09',     // 2003 (2)
+    'JNC 2022',   // 2005 (3) -> error handler @ 2022H
     'MOV C,A',     // 2008 (1)
-    'LDA 2050H',   // 2009 (3)
+    'LDA 2050',   // 2009 (3)
     'MOV L,A',     // 200C (1)
-    'MVI H,00H',   // 200D (2)
+    'MVI H 00',   // 200D (2)
     'MOV A,C',     // 200F (1)
     'ORA A',       // 2010 (1)
-    'JZ 2019H',    // 2011 (3)
+    'JZ 2019',    // 2011 (3)
     'DAD H',       // 2014 (1)
     'DCR C',       // 2015 (1)
-    'JMP 200FH',   // 2016 (3)
-    'SHLD 3000H',  // 2019 (3)
-    'MVI A,00H',   // 201C (2)
-    'STA 3002H',   // 201E (3)
+    'JMP 200F',   // 2016 (3)
+    'SHLD 3000',  // 2019 (3)
+    'MVI A 00',   // 201C (2)
+    'STA 3002',   // 201E (3)
     'HLT',         // 2021 (1)
-    'MVI A,EEH',   // 2022 (2) -> unsupported exponent error
-    'STA 3002H',   // 2024 (3)
+    'MVI A EE',   // 2022 (2) -> unsupported exponent error
+    'STA 3002',   // 2024 (3)
     'HLT',         // 2027 (1)
   ];
 
@@ -448,22 +448,22 @@ test('Section 4 & 8: Custom memory locations and STEP mode doubling trace', () =
   for (const cfg of customCases) {
     const pAddr = parseInt(cfg.progHex, 16);
     const outAddr = parseInt(cfg.outHex, 16);
-    // +0: LDA num(3), +3: MOV L,A(1), +4: MVI H,00(2), +6: LDA exp(3), +9: MOV C,A(1),
+    // +0: LDA num(3), +3: MOV L,A(1), +4: MVI H 00(2), +6: LDA exp(3), +9: MOV C,A(1),
     // +10: MOV A,C(1), +11: ORA A(1), +12: JZ p+20(3), +15: DAD H(1), +16: DCR C(1), +17: JMP p+10(3),
     // +20: SHLD out(3), +23: HLT(1)
     const lines = [
-      `LDA ${cfg.numHex}H`,
+      `LDA ${cfg.numHex}`,
       'MOV L,A',
-      'MVI H,00H',
-      `LDA ${cfg.expHex}H`,
+      'MVI H 00',
+      `LDA ${cfg.expHex}`,
       'MOV C,A',
       'MOV A,C',
       'ORA A',
-      `JZ ${formatHex4(pAddr + 20)}H`,
+      `JZ ${formatHex4(pAddr + 20)}`,
       'DAD H',
       'DCR C',
-      `JMP ${formatHex4(pAddr + 10)}H`,
-      `SHLD ${cfg.outHex}H`,
+      `JMP ${formatHex4(pAddr + 10)}`,
+      `SHLD ${cfg.outHex}`,
       'HLT',
     ];
     const s = runPow2Program(lines, cfg.num, cfg.exp, cfg.progHex, cfg.numHex, cfg.expHex);
